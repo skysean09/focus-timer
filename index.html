@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D0E11" />
+  <meta name="description" content="focus. — 공부에 집중하고, 시간을 정확히 기록하는 순공 타이머." />
+  <title>focus. — 순공 타이머</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gasoek+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<svg aria-hidden="true" class="icon-source" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.2"/><path d="M12 13V8m0 5 3 2m-6-13h6M12 2v2.5M19 5l1.6 1.6"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></symbol>
+  <symbol id="i-graph" viewBox="0 0 24 24"><path d="M5 19v-6m7 6V5m7 14V9" stroke-linecap="round"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.5 6.5M3 5v6h6"/><path d="M12 7v5l3.4 2"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M10 2h4l.8 2.6 2 .9 2.4-1.3 2.5 3.1-1.8 2.1.4 2.2 2.2 1.5-1.1 3.9-2.7.1-1.5 1.8.2 2.7-3.8 1.4-1.7-2-2.2 0-1.7 2-3.8-1.4.2-2.7-1.5-1.8-2.7-.1-1.1-3.9 2.2-1.5.4-2.2-1.8-2.1 2.5-3.1 2.4 1.3 2-.9z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12m6-12v12" stroke-linecap="round" stroke-width="3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" stroke-linecap="round"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5.5C9 3.2 5.5 3 3 4.5v14c2.6-1.4 6.1-1.3 9 1 2.9-2.3 6.4-2.4 9-1v-14c-2.5-1.5-6-1.3-9 1Zm0 0V19.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10v6m0-9v.4" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="#timer" aria-label="focus. 타이머">focus.</a>
+      <div class="header-right">
+        <span class="version-mini">BETA v0.2.0</span>
+        <button id="settingsOpen" class="settings-open" type="button"><svg class="icon"><use href="#i-settings" /></svg><span>설정</span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="content">
+    <div id="notice" class="notice" role="alert" hidden>
+      <div class="notice-content"><strong id="noticeTitle">저장 오류</strong><p id="noticeText"></p></div>
+      <button id="noticeRetry" type="button" class="notice-action">다시 시도</button>
+    </div>
+
+    <div class="headline">
+      <div class="eyebrow">TODAY <span class="today-date" id="todayDate"></span></div>
+      <h1>오늘도, 집중.</h1>
+    </div>
+
+    <main class="dashboard" id="timer">
+      <div class="primary-column">
+        <section class="card timer-card" aria-labelledby="timerHeading">
+          <div class="card-header timer-head">
+            <div class="title-group">
+              <span class="title-icon timer-icon"><svg class="icon"><use href="#i-timer" /></svg></span>
+              <h2 id="timerHeading">순공 타이머</h2>
+            </div>
+            <div class="status-pill" id="statusPill"><span class="status-dot"></span><span id="statusText">대기 중</span></div>
+          </div>
+
+          <p class="subject-caption"><span class="small-overline">현재 과목</span><strong id="currentSubject">수학</strong></p>
+          <div class="timer-digits" id="timerDisplay" role="timer" aria-label="경과 시간 0시간 0분 0초">00:00:00</div>
+
+          <div class="daily-progress">
+            <div class="progress-top"><span>오늘의 집중</span><span id="progressText">0%</span></div>
+            <div class="progress-track" role="progressbar" aria-label="기본 하루 목표 대비 달성률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack"><div id="progressFill" class="progress-fill"></div></div>
+            <div class="progress-detail"><span id="todayMiniTotal">0h 00m 기록</span><span>기본 목표 5시간</span></div>
+          </div>
+
+          <div class="timer-actions">
+            <button class="button button-primary" id="mainAction" type="button"><svg class="icon"><use id="mainIcon" href="#i-play" /></svg><span id="mainActionLabel">집중 시작</span></button>
+            <button class="button button-finish" id="finishAction" type="button" disabled><svg class="icon"><use href="#i-check" /></svg>종료 · 저장</button>
+          </div>
+          <div class="timer-toolbar"><button id="resetAction" class="reset-btn" type="button" disabled><svg class="icon"><use href="#i-close" /></svg>현재 세션 초기화</button><span id="sessionHint">아직 시작하지 않았어.</span></div>
+
+          <div class="subjects-section">
+            <div class="divider"></div>
+            <div class="section-label"><span>과목 선택</span><button type="button" class="edit-link" id="subjectManage">과목 편집 <span aria-hidden="true">↗</span></button></div>
+            <div class="subject-chips" id="subjectChips"></div>
+          </div>
+        </section>
+        <div class="summary-grid">
+          <article class="card summary-card"><div class="summary-label"><svg class="icon"><use href="#i-calendar" /></svg>오늘</div><strong id="todayStat">0h 00m</strong><span class="summary-foot">진행 중인 순공 포함</span></article>
+          <article class="card summary-card"><div class="summary-label"><svg class="icon"><use href="#i-graph" /></svg>이번 주</div><strong id="weekStat">0h 00m</strong><span class="summary-foot">월요일부터 오늘까지</span></article>
+        </div>
+      </div>
+
+      <aside class="side-column">
+        <section class="card heatmap-card" aria-labelledby="heatTitle">
+          <div class="side-title-row"><div class="title-group"><svg class="icon section-icon"><use href="#i-calendar" /></svg><h2 id="heatTitle">학습 현황</h2></div><span class="period-tag">최근 28일</span></div>
+          <div class="heatmap-grid" id="heatmap" aria-label="최근 28일 학습 시간"></div>
+          <div class="legend"><span>적게</span><div class="legend-swatch" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><span>많이</span></div>
+          <p class="heatmap-foot">공부한 날만 채워지는 집중 잔디</p>
+        </section>
+        <section class="card recent-card" aria-labelledby="recentTitle">
+          <div class="side-title-row"><div class="title-group"><svg class="icon section-icon"><use href="#i-history" /></svg><h2 id="recentTitle">최근 학습 내역</h2></div><span class="subtle-count" id="recentCount">0개</span></div>
+          <div id="recentList" class="recent-list"><div class="empty-list"><svg class="icon"><use href="#i-book" /></svg><strong>아직 공부 기록이 없어.</strong><span>첫 세션을 끝내면 이곳에 기록이 생겨.</span></div></div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- M02: completed learning history; all values come from shared core state. -->
+    <section id="history" class="m02-page" aria-labelledby="historyTitle" hidden>
+      <div class="m02-heading"><div><span class="m02-overline">HISTORY</span><h2 id="historyTitle">학습 기록</h2><p>공부한 시간을 확인하고 필요한 기록을 고쳐.</p></div>
+        <button type="button" class="button button-primary" id="addRecord">+ 기록 직접 추가</button></div>
+      <section class="card m02-panel">
+        <div class="filter-bar">
+          <label>조회 기간<select id="historyRange"><option value="all">전체</option><option value="week">최근 7일</option><option value="month">최근 30일</option><option value="custom">날짜 직접 선택</option></select></label>
+          <label>과목<select id="historySubject"><option value="">전체 과목</option></select></label>
+          <label>정렬<select id="historySort"><option value="newest">최신순</option><option value="oldest">오래된순</option></select></label>
+          <div id="customRange" class="custom-range" hidden><label>시작일<input id="historyFrom" type="date" /></label><label>종료일<input id="historyTo" type="date" /></label></div>
+        </div>
+        <div class="history-countbar"><div><strong id="historyCount">0개 기록</strong><span id="historySum">순공 0h 00m</span></div><button type="button" class="tiny-danger" id="deleteFiltered" disabled>조회된 기록 전체 삭제</button></div>
+        <div id="historyList" class="history-list"></div>
+        <div class="paging-bar"><button id="historyPrev" type="button" class="tiny-button">이전</button><span id="historyPageInfo">1 / 1</span><button id="historyNext" type="button" class="tiny-button">다음</button></div>
+      </section>
+    </section>
+
+    <!-- M02 insights: all charts built from the same study intervals as M01. -->
+    <section id="insights" class="m02-page" aria-labelledby="insightsTitle" hidden>
+      <div class="m02-heading"><div><span class="m02-overline">INSIGHTS</span><h2 id="insightsTitle">학습 통계</h2><p>기록을 바탕으로 학습 패턴을 확인해.</p></div>
+        <div class="range-tabs" role="group" aria-label="통계 기간"><button type="button" data-mode="day">일</button><button type="button" data-mode="week">주</button><button type="button" data-mode="month" class="active">월</button><button type="button" data-mode="year">년</button></div></div>
+      <div class="insight-summary">
+        <article class="card insight-stat"><span>선택 기간 순공</span><strong id="insightTotal">0h 00m</strong><small>실제 측정한 시간의 합계</small></article>
+        <article class="card insight-stat"><span>기록된 세션</span><strong id="insightSessionCount">0</strong><small>완료된 기록 기준</small></article>
+        <article class="card insight-stat"><span>최다 공부 과목</span><strong id="insightTopSubject">—</strong><small id="insightTopDuration">기록 없음</small></article>
+      </div>
+      <div class="insights-grid">
+        <section class="card insight-panel"><div class="insight-head"><div><h3>공부 시간 추이</h3><p id="trendDescription">이번 달 날짜별 순공 시간</p></div><span class="chart-dot blue-dot"></span></div><div id="trendChart" class="bar-chart"></div></section>
+        <section class="card insight-panel"><div class="insight-head"><div><h3>과목별 학습량</h3><p>선택한 기간의 공부 시간 분포</p></div><span class="chart-dot green-dot"></span></div><div id="subjectBreakdown" class="subject-breakdown"></div></section>
+        <section class="card insight-panel"><div class="insight-head"><div><h3>요일별 평균</h3><p>최근 56일 · 요일당 평균 순공</p></div><span class="chart-dot yellow-dot"></span></div><div id="weekdayChart" class="bar-chart weekday-chart"></div></section>
+        <section class="card insight-panel annual-panel"><div class="insight-head"><div><h3>365일 집중 잔디</h3><p>오늘까지 최근 365일 · 실제 기록만 표시</p></div><span class="chart-dot green-dot"></span></div><div class="year-heatmap-wrap"><div id="annualHeatmap" class="year-heatmap"></div></div><p class="muted-foot">빈칸은 기록이 없는 날이야. 공부 시간이 길수록 초록색이 진해져.</p></section>
+      </div>
+    </section>
+
+    <nav class="bottom-nav" aria-label="주요 메뉴">
+      <a class="nav-item current" href="#timer" aria-current="page"><svg class="icon"><use href="#i-timer" /></svg>타이머</a>
+      <a class="nav-item" href="#history"><svg class="icon"><use href="#i-book" /></svg>기록</a>
+      <a class="nav-item" href="#insights"><svg class="icon"><use href="#i-graph" /></svg>통계</a>
+      <button class="nav-item" id="bottomSettings" type="button"><svg class="icon"><use href="#i-settings" /></svg>설정</button>
+    </nav>
+    <footer class="page-footer"><span>focus. · v0.2.0 / M02</span><span>네 공부 기록은 이 브라우저에만 저장돼.</span></footer>
+  </div>
+</div>
+
+<dialog id="settingsDialog" aria-labelledby="settingsHeading" class="settings-dialog">
+  <div class="modal-content">
+    <div class="modal-heading"><div><div class="modal-eyebrow">PREFERENCES</div><h2 id="settingsHeading">설정</h2></div><button id="settingsClose" type="button" class="modal-close" aria-label="설정 닫기">✕</button></div>
+    <div class="settings-block"><div class="setting-header"><h3>과목 관리</h3><p>이름을 바꾸거나 새 과목을 만들 수 있어.</p></div><div id="subjectManager" class="subject-manager"></div><form id="subjectAddForm" class="subject-add-form"><label class="sr-only" for="newSubjectInput">추가할 과목 이름</label><input id="newSubjectInput" type="text" maxlength="20" autocomplete="off" placeholder="새 과목 이름 (최대 20자)" /><button class="button button-outline" type="submit">+ 추가</button></form></div>
+    <div class="settings-block"><div class="setting-header"><h3>집중 목표</h3><p>하루 기본 목표 5시간 · 변경 기능은 M03에서 제공해.</p></div><div class="setting-info"><span class="status-dot blue"></span>오늘의 진행바는 5시간 기준으로 계산돼.</div></div>
+    <div class="settings-block"><div class="setting-header"><h3>데이터와 개인정보</h3><p>로그인이나 서버 없이 현재 브라우저에서만 작동해.</p></div><div class="privacy-warning"><svg class="icon"><use href="#i-info" /></svg><span>브라우저 데이터를 지우거나 시크릿 모드에서 사용하면 기록이 사라질 수 있어. 다른 기기와 동기화되지 않아.</span></div></div>
+    <div class="settings-foot"><span>focus. v0.2.0 · M02</span><button id="settingsDone" type="button" class="button button-primary">완료</button></div>
+  </div>
+</dialog>
+
+<dialog id="recordDialog" class="settings-dialog" aria-labelledby="recordDialogTitle">
+  <form id="recordForm" class="modal-content record-modal" novalidate>
+    <div class="modal-heading"><div><div class="modal-eyebrow">STUDY RECORD</div><h2 id="recordDialogTitle">공부 기록 추가</h2></div><button type="button" id="recordClose" class="modal-close" aria-label="닫기">✕</button></div>
+    <p class="record-note">공부한 시간대와 휴식 시간을 입력해줘. 순공은 자동 계산돼.</p>
+    <div class="record-fields">
+      <label>과목<select id="recordSubject" required></select></label>
+      <label>시작 시각<input type="datetime-local" id="recordStart" step="0.001" required /></label>
+      <label>종료 시각<input type="datetime-local" id="recordEnd" step="0.001" required /></label>
+      <label>휴식 시간 (분)<input type="number" id="recordBreak" min="0" max="1440" step="any" value="0" required /></label>
+    </div>
+    <div class="record-estimate">순공 시간 <strong id="recordNet">0h 00m</strong></div>
+    <p id="recordError" class="form-error" role="alert" hidden></p>
+    <div class="privacy-warning"><svg class="icon"><use href="#i-info" /></svg><span>시간대를 수정하면 실제 일시정지 구간은 알 수 없으므로 휴식을 끝부분에 배정해 계산해. 과목만 수정할 경우 기존 구간은 그대로 유지돼.</span></div>
+    <div class="record-actions"><button type="button" id="recordCancel" class="button button-outline">취소</button><button type="submit" id="recordSave" class="button button-primary">기록 저장</button></div>
+  </form>
+</dialog>
+
+<dialog id="confirmDialog" class="confirm-dialog" aria-labelledby="confirmHeading" aria-describedby="confirmDescription">
+  <div class="confirm-body"><div class="warning-symbol">!</div><h2 id="confirmHeading">정말 초기화할까?</h2><p id="confirmDescription"></p><div class="confirm-buttons"><button id="confirmCancel" type="button" class="button button-outline">취소</button><button id="confirmAccept" type="button" class="button button-danger">초기화</button></div></div>
+</dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="src/core.js" defer></script>
+<script src="src/app.js" defer></script>
+<script src="src/metrics.js" defer></script>
+<script src="src/m02.js" defer></script>
+</body>
+</html>

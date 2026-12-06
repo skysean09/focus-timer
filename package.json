@@ -1,0 +1,7 @@
+{
+  "name": "focus-core-timer",
+  "version": "0.2.0",
+  "private": true,
+  "description": "focus. M02 — local first study timer and insights",
+  "scripts": { "test": "node --test tests/*.test.js", "serve": "python -m http.server 8000" }
+}
