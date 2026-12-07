@@ -18,7 +18,7 @@
       }
     } catch (_) {}
   </script>
-  <link rel="stylesheet" href="styles.css?v=0.2.18" />
+  <link rel="stylesheet" href="styles.css?v=0.2.19" />
 </head>
 <body>
 <div class="rgb-ambient" aria-hidden="true">
@@ -47,7 +47,7 @@
     <div class="header-inner">
       <a class="wordmark" href="#timer" aria-label="focus. 타이머">focus.</a>
       <div class="header-right">
-        <span class="version-mini">BETA v0.2.18</span>
+        <span class="version-mini">BETA v0.2.19</span>
         <button id="focusOpen" class="focus-open" type="button" aria-label="시계 전체화면 열기" title="시계 전체화면 (F)"><svg class="icon"><use href="#i-expand" /></svg><span>전체화면</span></button>
         <button id="settingsOpen" class="settings-open" type="button"><svg class="icon"><use href="#i-settings" /></svg><span>설정</span></button>
       </div>
@@ -81,9 +81,12 @@
             <button id="timerModeRoutine" type="button" aria-pressed="false">타이머</button>
           </div>
           <section id="timerPanel" class="timer-panel" aria-label="카운트다운 타이머" hidden>
-            <div class="timer-kind-switch" role="group" aria-label="타이머 종류">
-              <button id="timerKindCountdown" type="button" aria-pressed="true" class="active">일반 타이머</button>
-              <button id="timerKindRoutine" type="button" aria-pressed="false">저장한 루틴</button>
+            <div class="timer-type-row">
+              <label for="timerKindSelect">타이머 종류</label>
+              <select id="timerKindSelect" aria-label="타이머 종류 선택">
+                <option value="countdown">일반 타이머</option>
+                <option value="routine">저장한 루틴</option>
+              </select>
             </div>
             <section id="countdownRuntime" class="countdown-runtime" aria-label="일반 타이머">
               <div class="countdown-set" id="countdownSet">
@@ -157,11 +160,10 @@
                     <option value="90">90분</option><option value="120">120분</option>
                   </select>
                 </label>
-                <button id="alarmOutput" class="alarm-output-btn" type="button">이어폰 출력 선택</button>
                 <button id="alarmTest" class="alarm-test-btn" type="button" disabled>소리 테스트</button>
               </div>
-              <p id="alarmStatus" class="alarm-status" role="status" aria-live="polite">이어폰 출력을 선택하면 소리가 울려.</p>
-              <p class="alarm-warning">이어폰 출력이 확인되지 않으면 소리는 울리지 않고 화면으로만 알려줘. 기기 연결 상태는 브라우저마다 다르게 감지될 수 있어.</p>
+              <p id="alarmStatus" class="alarm-status" role="status" aria-live="polite">알람 ON이면 타이머가 끝날 때 소리로 알려줘.</p>
+              <p class="alarm-warning">알람 소리는 현재 휴대폰·노트북의 오디오 출력 장치로 재생돼. 브라우저가 백그라운드에 있거나 소리가 차단된 경우 알람이 지연되거나 들리지 않을 수 있어.</p>
             </div>
           </div>
 
@@ -238,7 +240,7 @@
       <a class="nav-item" href="#insights"><svg class="icon"><use href="#i-graph" /></svg>통계</a>
       <button class="nav-item" id="bottomSettings" type="button"><svg class="icon"><use href="#i-settings" /></svg>설정</button>
     </nav>
-    <footer class="page-footer"><span>focus. · v0.2.18 / M02</span><span>네 공부 기록은 이 브라우저에만 저장돼.</span></footer>
+    <footer class="page-footer"><span>focus. · v0.2.19 / M02</span><span>네 공부 기록은 이 브라우저에만 저장돼.</span></footer>
   </div>
 </div>
 
@@ -283,7 +285,7 @@
     </div>
     <div class="settings-block"><div class="setting-header"><h3>집중 목표</h3><p>하루 기본 목표 5시간 · 변경 기능은 M03에서 제공해.</p></div><div class="setting-info"><span class="status-dot blue"></span>오늘의 진행바는 5시간 기준으로 계산돼.</div></div>
     <div class="settings-block"><div class="setting-header"><h3>데이터와 개인정보</h3><p>로그인이나 서버 없이 현재 브라우저에서만 작동해.</p></div><div class="privacy-warning"><svg class="icon"><use href="#i-info" /></svg><span>브라우저 데이터를 지우거나 시크릿 모드에서 사용하면 기록이 사라질 수 있어. 다른 기기와 동기화되지 않아.</span></div></div>
-    <div class="settings-foot"><span>focus. v0.2.18 · M02</span><button id="settingsDone" type="button" class="button button-primary">완료</button></div>
+    <div class="settings-foot"><span>focus. v0.2.19 · M02</span><button id="settingsDone" type="button" class="button button-primary">완료</button></div>
   </div>
 </dialog>
 
@@ -328,7 +330,7 @@
 <script src="src/focus-mode.js?v=0.2.18" defer></script>
 <script src="src/screen-awake.js?v=0.2.17" defer></script>
 <script src="src/glass-mode.js?v=0.2.13" defer></script>
-<script src="src/timer-alarm.js?v=0.2.18" defer></script>
-<script src="src/timer-routines.js?v=0.2.18" defer></script>
+<script src="src/timer-alarm.js?v=0.2.19" defer></script>
+<script src="src/timer-routines.js?v=0.2.19" defer></script>
 </body>
 </html>
