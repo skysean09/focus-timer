@@ -10,7 +10,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&amp;family=Gasoek+One&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="styles.css?v=0.2.8" />
+  <script>
+    // Apply the user-selected visual mode before styles render, without touching study records.
+    try {
+      if (localStorage.getItem('focus.visual.rgbGlass.v1') === 'on') {
+        document.documentElement.classList.add('rgb-glass-mode');
+      }
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="styles.css?v=0.2.9" />
 </head>
 <body>
 <svg aria-hidden="true" class="icon-source" xmlns="http://www.w3.org/2000/svg">
@@ -33,7 +41,7 @@
     <div class="header-inner">
       <a class="wordmark" href="#timer" aria-label="focus. 타이머">focus.</a>
       <div class="header-right">
-        <span class="version-mini">BETA v0.2.8</span>
+        <span class="version-mini">BETA v0.2.9</span>
         <button id="focusOpen" class="focus-open" type="button" aria-label="시계 전체화면 열기" title="시계 전체화면 (F)"><svg class="icon"><use href="#i-expand" /></svg><span>전체화면</span></button>
         <button id="settingsOpen" class="settings-open" type="button"><svg class="icon"><use href="#i-settings" /></svg><span>설정</span></button>
       </div>
@@ -150,7 +158,7 @@
       <a class="nav-item" href="#insights"><svg class="icon"><use href="#i-graph" /></svg>통계</a>
       <button class="nav-item" id="bottomSettings" type="button"><svg class="icon"><use href="#i-settings" /></svg>설정</button>
     </nav>
-    <footer class="page-footer"><span>focus. · v0.2.8 / M02</span><span>네 공부 기록은 이 브라우저에만 저장돼.</span></footer>
+    <footer class="page-footer"><span>focus. · v0.2.9 / M02</span><span>네 공부 기록은 이 브라우저에만 저장돼.</span></footer>
   </div>
 </div>
 
@@ -176,9 +184,20 @@
   <div class="modal-content">
     <div class="modal-heading"><div><div class="modal-eyebrow">PREFERENCES</div><h2 id="settingsHeading">설정</h2></div><button id="settingsClose" type="button" class="modal-close" aria-label="설정 닫기">✕</button></div>
     <div class="settings-block"><div class="setting-header"><h3>과목 관리</h3><p>이름을 바꾸거나 새 과목을 만들 수 있어.</p></div><div id="subjectManager" class="subject-manager"></div><form id="subjectAddForm" class="subject-add-form"><label class="sr-only" for="newSubjectInput">추가할 과목 이름</label><input id="newSubjectInput" type="text" maxlength="20" autocomplete="off" placeholder="새 과목 이름 (최대 20자)" /><button class="button button-outline" type="submit">+ 추가</button></form></div>
+    <div class="settings-block">
+      <div class="setting-header"><h3>화면 효과</h3><p>기존 다크 모드와 RGB 글라스 모드 중 선택할 수 있어.</p></div>
+      <label class="glass-setting-row" for="rgbGlassToggle">
+        <span class="glass-setting-preview" aria-hidden="true"><span class="glass-setting-preview-pane"></span></span>
+        <span class="glass-setting-description"><strong>RGB 글라스</strong><small id="rgbGlassDescription">반투명 유리 사이로 은은하게 퍼지는 RGB 조명</small></span>
+        <span class="glass-switch">
+          <input type="checkbox" id="rgbGlassToggle" role="switch" aria-describedby="rgbGlassDescription" />
+          <span class="glass-switch-track" aria-hidden="true"></span>
+        </span>
+      </label>
+    </div>
     <div class="settings-block"><div class="setting-header"><h3>집중 목표</h3><p>하루 기본 목표 5시간 · 변경 기능은 M03에서 제공해.</p></div><div class="setting-info"><span class="status-dot blue"></span>오늘의 진행바는 5시간 기준으로 계산돼.</div></div>
     <div class="settings-block"><div class="setting-header"><h3>데이터와 개인정보</h3><p>로그인이나 서버 없이 현재 브라우저에서만 작동해.</p></div><div class="privacy-warning"><svg class="icon"><use href="#i-info" /></svg><span>브라우저 데이터를 지우거나 시크릿 모드에서 사용하면 기록이 사라질 수 있어. 다른 기기와 동기화되지 않아.</span></div></div>
-    <div class="settings-foot"><span>focus. v0.2.8 · M02</span><button id="settingsDone" type="button" class="button button-primary">완료</button></div>
+    <div class="settings-foot"><span>focus. v0.2.9 · M02</span><button id="settingsDone" type="button" class="button button-primary">완료</button></div>
   </div>
 </dialog>
 
@@ -209,5 +228,6 @@
 <script src="src/metrics.js" defer></script>
 <script src="src/m02.js" defer></script>
 <script src="src/focus-mode.js?v=0.2.8" defer></script>
+<script src="src/glass-mode.js?v=0.2.9" defer></script>
 </body>
 </html>
