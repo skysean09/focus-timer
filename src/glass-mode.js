@@ -109,11 +109,14 @@
     if (!scene) return;
     const elements = scene === 'focus' ? focusGlows : mainGlows;
     activeScene = scene;
-    elements.forEach(el => {
+    // Shuffle colors for every scene entry so the first glow isn't a fixed color.
+    const arrivalOrder = elements.map(el => ({ el, order: Math.random() }))
+      .sort((a, b) => a.order - b.order);
+    arrivalOrder.forEach(({ el }, index) => {
       const task = { timer: null, animation: null };
       glowTasks.set(el, task);
-      // Independent randomized arrivals; occasionally several blooms overlap.
-      task.timer = window.setTimeout(() => animateOne(el, scene), random(0, 900));
+      // Gradually stagger the first appearances; every subsequent cycle is independent.
+      task.timer = window.setTimeout(() => animateOne(el, scene), index * 450 + random(0, 900));
     });
   }
 
