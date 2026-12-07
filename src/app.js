@@ -8,7 +8,8 @@
     mainAction: $('mainAction'), mainActionLabel: $('mainActionLabel'), mainIcon: $('mainIcon'), finishAction: $('finishAction'), resetAction: $('resetAction'),
     sessionHint: $('sessionHint'), todayStat: $('todayStat'), weekStat: $('weekStat'), todayMiniTotal: $('todayMiniTotal'),
     progressFill: $('progressFill'), progressTrack: $('progressTrack'), progressText: $('progressText'),
-    subjectChips: $('subjectChips'), heatmap: $('heatmap'), recentList: $('recentList'), recentCount: $('recentCount'),
+    subjectChips: $('subjectChips'), heatmap: $('heatmap'), heatAll: $('heatAll'), heatBySubject: $('heatBySubject'),
+    heatSubjects: $('heatSubjects'), heatmapFoot: $('heatmapFoot'), recentList: $('recentList'), recentCount: $('recentCount'),
     todayDate: $('todayDate'), settingsOpen: $('settingsOpen'), bottomSettings: $('bottomSettings'), subjectManage: $('subjectManage'),
     settingsDialog: $('settingsDialog'), settingsClose: $('settingsClose'), settingsDone: $('settingsDone'),
     subjectManager: $('subjectManager'), subjectAddForm: $('subjectAddForm'), newSubjectInput: $('newSubjectInput'),
@@ -29,6 +30,9 @@
   let currentNotice = null;
   let lastRenderedMinute = null;
   let lastRenderedDay = null;
+  // Only affects study heatmap display. Never modifies the active timer subject or saved sessions.
+  let heatmapMode = 'all';
+  let heatmapSubjectId = null;
 
   const getNow = () => Date.now();
   const createId = () => {
@@ -320,7 +324,51 @@
 
   function renderHeatmap() {
     const now = getNow();
-    const days = C.heatmapDays(state, now, 28);
+    const subjects = state.subjects.filter(subject => subject.active).sort((a, b) => a.order - b.order);
+    if (heatmapMode === 'subject' && !subjects.some(subject => subject.id === heatmapSubjectId)) {
+      heatmapSubjectId = subjects.some(subject => subject.id === state.selectedSubjectId)
+        ? state.selectedSubjectId : (subjects[0] ? subjects[0].id : null);
+    }
+    const selected = heatmapMode === 'subject'
+      ? subjects.find(subject => subject.id === heatmapSubjectId) : null;
+
+    ui.heatAll.classList.toggle('active', heatmapMode === 'all');
+    ui.heatBySubject.classList.toggle('active', heatmapMode === 'subject');
+    ui.heatAll.setAttribute('aria-pressed', String(heatmapMode === 'all'));
+    ui.heatBySubject.setAttribute('aria-pressed', String(heatmapMode === 'subject'));
+    ui.heatSubjects.hidden = heatmapMode !== 'subject';
+
+    ui.heatSubjects.replaceChildren();
+    if (heatmapMode === 'subject') {
+      for (const subject of subjects) {
+        const button = document.createElement('button');
+        const active = subject.id === heatmapSubjectId;
+        button.type = 'button';
+        button.className = 'heatmap-subject-button' + (active ? ' active' : '');
+        button.setAttribute('aria-pressed', String(active));
+        button.textContent = subject.name;
+        button.addEventListener('click', () => {
+          heatmapSubjectId = subject.id;
+          renderHeatmap();
+        });
+        ui.heatSubjects.appendChild(button);
+      }
+    }
+
+    // Filter on recorded study segments; never call SELECT_SUBJECT here.
+    const displayState = selected ? {
+      ...state,
+      sessions: state.sessions.filter(session => session.subjectId === selected.id),
+      draftSession: state.draftSession && state.draftSession.subjectId === selected.id
+        ? state.draftSession : null
+    } : state;
+    const days = C.heatmapDays(displayState, now, 28);
+    const labelPrefix = selected ? selected.name : '전체 과목';
+    ui.heatmap.setAttribute('aria-label', `최근 28일 ${labelPrefix} 학습 시간`);
+    ui.heatmapFoot.textContent = selected
+      ? `${selected.name} 공부 기록만 표시해.`
+      : '전체 과목의 공부 기록을 표시해.';
+
     ui.heatmap.replaceChildren();
     const thresholds = [0, 30 * 60000, 90 * 60000, 180 * 60000, 300 * 60000];
     for (const day of days) {
@@ -330,7 +378,7 @@
       for (let i = 1; i < thresholds.length; i++) if (day.durationMs >= thresholds[i]) level = i;
       if (day.durationMs > 0 && level === 0) level = 1;
       cell.setAttribute('data-level', String(level));
-      const label = `${day.key} · ${C.formatHoursMinutes(day.durationMs)}`;
+      const label = `${day.key} · ${labelPrefix} · ${C.formatHoursMinutes(day.durationMs)}`;
       cell.setAttribute('title', label);
       cell.setAttribute('aria-label', label);
       cell.tabIndex = 0;
@@ -420,6 +468,15 @@
     ui.confirmAccept.textContent = actionLabel;
     ui.confirmDialog.showModal();
   }
+
+  ui.heatAll.addEventListener('click', () => {
+    heatmapMode = 'all';
+    renderHeatmap();
+  });
+  ui.heatBySubject.addEventListener('click', () => {
+    heatmapMode = 'subject';
+    renderHeatmap();
+  });
 
   ui.mainAction.addEventListener('click', () => {
     const status = C.timerStatus(state);
