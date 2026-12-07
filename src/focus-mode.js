@@ -1,10 +1,10 @@
-/* focus. v0.2.2 — dedicated fullscreen clock (no timer data changes). */
+/* focus. v0.2.4 — pull-down to dismiss the fullscreen clock.
+   The existing M01 timer and localStorage remain the single source of truth. */
 (() => {
   'use strict';
   const byId = id => document.getElementById(id);
   const overlay = byId('focusOverlay');
   const openBtn = byId('focusOpen');
-  const exitBtn = byId('focusExit');
   const clock = byId('focusClock');
   const subject = byId('focusSubject');
   const stateText = byId('focusState');
@@ -18,7 +18,14 @@
     finish: byId('finishAction')
   };
   if (!overlay || !openBtn || !original.clock || !original.primary) return;
-  let usedNativeFullscreen = false;
+
+  let nativeFullscreenUsed = false;
+  let closing = false;
+  let pointerDrag = null;
+  let wheelDistance = 0;
+  let wheelResetTimer = null;
+  let closeTimer = null;
+  const dismissThreshold = () => Math.min(170, Math.max(105, window.innerHeight * 0.17));
 
   function sync() {
     const value = original.clock.textContent.trim() || '00:00:00';
@@ -34,70 +41,169 @@
     finish.disabled = original.finish.disabled;
   }
 
-  function exit() {
-    if (overlay.hidden) return;
-    overlay.hidden = true;
-    document.documentElement.classList.remove('focus-mode-active');
-    if (app) app.inert = false;
-    usedNativeFullscreen = false;
-    if (document.fullscreenElement === overlay && document.exitFullscreen) {
-      try { Promise.resolve(document.exitFullscreen()).catch(() => {}); } catch (_) {}
+  function pullDown(distance) {
+    const amount = Math.max(0, Math.min(window.innerHeight * 0.95, distance * 0.88));
+    overlay.classList.add('is-dragging');
+    overlay.style.setProperty('--pull-y', amount + 'px');
+  }
+
+  function bounceBack() {
+    overlay.classList.remove('is-dragging');
+    overlay.style.removeProperty('--pull-y');
+    wheelDistance = 0;
+  }
+
+  function dismiss() {
+    if (overlay.hidden || closing) return;
+    closing = true;
+    pointerDrag = null;
+    window.clearTimeout(wheelResetTimer);
+    wheelResetTimer = null;
+    overlay.classList.remove('is-dragging');
+    overlay.style.removeProperty('--pull-y');
+    overlay.classList.add('is-closing');
+
+    let settled = false;
+    function complete() {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(closeTimer);
+      overlay.removeEventListener('transitionend', onTransitionEnd);
+      overlay.hidden = true;
+      overlay.classList.remove('is-closing');
+      document.documentElement.classList.remove('focus-mode-active');
+      if (app) app.inert = false;
+      nativeFullscreenUsed = false;
+      if (document.fullscreenElement === document.documentElement && document.exitFullscreen) {
+        try { Promise.resolve(document.exitFullscreen()).catch(() => {}); } catch (_) {}
+      }
+      openBtn.focus({ preventScroll: true });
+      closing = false;
     }
-    openBtn.focus({preventScroll:true});
+    function onTransitionEnd(event) {
+      if (event.target === overlay && event.propertyName === 'transform') complete();
+    }
+    overlay.addEventListener('transitionend', onTransitionEnd);
+    const reducedMotion = window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) complete();
+    else closeTimer = window.setTimeout(complete, 480);
   }
 
   function enter() {
-    if (!overlay.hidden || document.querySelector('dialog[open]')) return;
+    if (!overlay.hidden || closing || document.querySelector('dialog[open]')) return;
     sync();
+    pointerDrag = null;
+    wheelDistance = 0;
+    overlay.classList.remove('is-closing', 'is-dragging');
+    overlay.style.removeProperty('--pull-y');
     overlay.hidden = false;
     document.documentElement.classList.add('focus-mode-active');
     if (app) app.inert = true;
-    exitBtn.focus({preventScroll:true});
-    // In-app browsers may block native fullscreen. The fullscreen-sized overlay still works.
-    if (overlay.requestFullscreen) {
+    overlay.focus({ preventScroll: true });
+
+    // Fullscreen the document, not the overlay: the dashboard is visible
+    // behind the clock as the user physically pulls the clock sheet down.
+    const root = document.documentElement;
+    if (root.requestFullscreen) {
       try {
-        const result = overlay.requestFullscreen({navigationUI:'hide'});
+        const result = root.requestFullscreen({ navigationUI: 'hide' });
         if (result && typeof result.catch === 'function') result.catch(() => {});
-      } catch (_) {}
+      } catch (_) { /* Embedded browsers can deny native fullscreen. */ }
     }
   }
 
   openBtn.addEventListener('click', enter);
-  exitBtn.addEventListener('click', exit);
   primary.addEventListener('click', () => {
-    if (original.primary.disabled) return;
+    if (original.primary.disabled || closing) return;
     original.primary.click();
     sync();
   });
   finish.addEventListener('click', () => {
-    if (original.finish.disabled) return;
-    exit();
+    if (original.finish.disabled || closing) return;
+    dismiss();
     original.finish.click();
   });
 
+  // Drag any non-control area downward with a mouse, stylus or finger.
+  overlay.addEventListener('pointerdown', event => {
+    if (overlay.hidden || closing || pointerDrag || !event.isPrimary) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (event.target.closest('button,a,input,select,textarea,[contenteditable="true"]')) return;
+    pointerDrag = { id: event.pointerId, startY: event.clientY, distance: 0 };
+    try { overlay.setPointerCapture(event.pointerId); } catch (_) {}
+  });
+  overlay.addEventListener('pointermove', event => {
+    if (!pointerDrag || event.pointerId !== pointerDrag.id || closing) return;
+    pointerDrag.distance = Math.max(0, event.clientY - pointerDrag.startY);
+    if (pointerDrag.distance > 5) {
+      event.preventDefault();
+      pullDown(pointerDrag.distance);
+    }
+  });
+  function finishDrag(event, cancelled = false) {
+    if (!pointerDrag || event.pointerId !== pointerDrag.id) return;
+    const distance = pointerDrag.distance;
+    pointerDrag = null;
+    try { if (overlay.hasPointerCapture(event.pointerId)) overlay.releasePointerCapture(event.pointerId); } catch (_) {}
+    if (!cancelled && distance >= dismissThreshold()) dismiss();
+    else bounceBack();
+  }
+  overlay.addEventListener('pointerup', event => finishDrag(event));
+  overlay.addEventListener('pointercancel', event => finishDrag(event, true));
+  overlay.addEventListener('lostpointercapture', event => {
+    if (pointerDrag && event.pointerId === pointerDrag.id) {
+      pointerDrag = null;
+      bounceBack();
+    }
+  });
+
+  // Wheel/trackpad scrolling down also gradually pulls and dismisses the sheet.
+  overlay.addEventListener('wheel', event => {
+    if (overlay.hidden || closing || pointerDrag) return;
+    event.preventDefault();
+    const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+    const distance = event.deltaY * multiplier;
+    window.clearTimeout(wheelResetTimer);
+    if (distance < 0) {
+      bounceBack();
+      return;
+    }
+    if (distance === 0) return;
+    wheelDistance = Math.min(500, wheelDistance + distance);
+    if (wheelDistance >= 110) dismiss();
+    else {
+      pullDown(wheelDistance);
+      wheelResetTimer = window.setTimeout(bounceBack, 700);
+    }
+  }, { passive: false });
+
+  // A native browser Escape may leave fullscreen before our keyboard listener fires.
   document.addEventListener('fullscreenchange', () => {
-    if (document.fullscreenElement === overlay) usedNativeFullscreen = true;
-    else if (!overlay.hidden && usedNativeFullscreen) exit();
+    if (document.fullscreenElement === document.documentElement) nativeFullscreenUsed = true;
+    else if (nativeFullscreenUsed && !overlay.hidden && !closing) dismiss();
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !overlay.hidden) {
       event.preventDefault();
-      exit();
+      dismiss();
       return;
     }
     const target = event.target;
-    const editing = target instanceof Element && !!target.closest('input,textarea,select,[contenteditable="true"]');
-    if (editing || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    const editing = target instanceof Element &&
+      !!target.closest('input,textarea,select,[contenteditable="true"]');
+    if (editing || event.ctrlKey || event.metaKey || event.altKey || event.repeat || closing) return;
     if (event.key.toLowerCase() === 'f') {
       event.preventDefault();
-      overlay.hidden ? enter() : exit();
+      overlay.hidden ? enter() : dismiss();
     }
   });
+
   for (const el of [original.clock, original.subject, original.state, original.pill,
     original.primary, original.primaryLabel, original.finish]) {
     new MutationObserver(sync).observe(el, {
-      subtree:true, childList:true, characterData:true,
-      attributes:true, attributeFilter:['class','disabled','aria-label']
+      subtree: true, childList: true, characterData: true,
+      attributes: true, attributeFilter: ['class','disabled','aria-label']
     });
   }
   document.addEventListener('focus:statechange', sync);
