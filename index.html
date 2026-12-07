@@ -18,7 +18,7 @@
       }
     } catch (_) {}
   </script>
-  <link rel="stylesheet" href="styles.css?v=0.2.16" />
+  <link rel="stylesheet" href="styles.css?v=0.2.17" />
 </head>
 <body>
 <div class="rgb-ambient" aria-hidden="true">
@@ -47,7 +47,7 @@
     <div class="header-inner">
       <a class="wordmark" href="#timer" aria-label="focus. 타이머">focus.</a>
       <div class="header-right">
-        <span class="version-mini">BETA v0.2.16</span>
+        <span class="version-mini">BETA v0.2.17</span>
         <button id="focusOpen" class="focus-open" type="button" aria-label="시계 전체화면 열기" title="시계 전체화면 (F)"><svg class="icon"><use href="#i-expand" /></svg><span>전체화면</span></button>
         <button id="settingsOpen" class="settings-open" type="button"><svg class="icon"><use href="#i-settings" /></svg><span>설정</span></button>
       </div>
@@ -76,6 +76,32 @@
             <div class="status-pill" id="statusPill"><span class="status-dot"></span><span id="statusText">대기 중</span></div>
           </div>
 
+          <div class="timer-mode-switch" role="group" aria-label="타이머 모드">
+            <button id="timerModeBasic" type="button" aria-pressed="true" class="active">기본 타이머</button>
+            <button id="timerModeRoutine" type="button" aria-pressed="false">저장한 루틴</button>
+          </div>
+          <section id="routineRuntime" class="routine-runtime" aria-label="루틴 타이머" hidden>
+            <div class="routine-choose">
+              <label for="routineSelect">저장된 루틴</label>
+              <select id="routineSelect"></select>
+              <button id="routineCreate" type="button" class="tiny-button">+ 새 루틴</button>
+              <button id="routineEdit" type="button" class="tiny-button">편집</button>
+              <button id="routineDelete" type="button" class="tiny-danger">삭제</button>
+            </div>
+            <div class="routine-live">
+              <div id="routineStepTag" class="routine-step-tag">루틴을 선택해줘</div>
+              <strong id="routineStepName" class="routine-step-name">—</strong>
+              <div id="routineClock" class="routine-clock" role="timer" aria-label="현재 단계 남은 시간">00:00:00</div>
+              <p id="routineProgress" class="routine-progress" aria-live="off">시작할 루틴을 골라줘.</p>
+              <div id="routineSteps" class="routine-steps"></div>
+              <div class="routine-actions">
+                <button id="routineStartPause" class="button button-primary" type="button">루틴 시작</button>
+                <button id="routineNext" class="button button-outline" type="button" disabled>다음 단계</button>
+                <button id="routineStop" class="button button-finish" type="button" disabled>종료</button>
+              </div>
+            </div>
+            <p class="routine-disclaimer">루틴은 시간표 연습용 카운트다운이야. 기존 순공 기록은 자동으로 수정하지 않아.</p>
+          </section>
           <p class="subject-caption"><span class="small-overline">현재 과목</span><strong id="currentSubject">수학</strong></p>
           <div class="timer-digits" id="timerDisplay" role="timer" aria-label="경과 시간 0시간 0분 0초">00:00:00</div>
 
@@ -93,7 +119,7 @@
 
           <div class="alarm-panel" id="alarmPanel">
             <div class="alarm-top">
-              <div class="alarm-title"><strong>타이머 알람</strong><span>순공 시간이 되면 알려줘</span></div>
+              <div class="alarm-title"><strong>타이머 알람</strong><span>순공 시간 또는 루틴 단계가 끝나면 알려줘</span></div>
               <label class="glass-switch alarm-switch" for="alarmToggle">
                 <input type="checkbox" id="alarmToggle" role="switch" aria-label="타이머 알람 켜기 또는 끄기" aria-controls="alarmOptions" />
                 <span class="glass-switch-track" aria-hidden="true"></span>
@@ -101,7 +127,7 @@
             </div>
             <div class="alarm-options" id="alarmOptions" hidden>
               <div class="alarm-controls">
-                <label class="alarm-minutes-label" for="alarmMinutes">알람 시간
+                <label class="alarm-minutes-label" for="alarmMinutes">기본 타이머: 매
                   <select id="alarmMinutes">
                     <option value="5">5분</option><option value="10">10분</option>
                     <option value="15">15분</option><option value="20">20분</option>
@@ -191,7 +217,7 @@
       <a class="nav-item" href="#insights"><svg class="icon"><use href="#i-graph" /></svg>통계</a>
       <button class="nav-item" id="bottomSettings" type="button"><svg class="icon"><use href="#i-settings" /></svg>설정</button>
     </nav>
-    <footer class="page-footer"><span>focus. · v0.2.16 / M02</span><span>네 공부 기록은 이 브라우저에만 저장돼.</span></footer>
+    <footer class="page-footer"><span>focus. · v0.2.17 / M02</span><span>네 공부 기록은 이 브라우저에만 저장돼.</span></footer>
   </div>
 </div>
 
@@ -236,8 +262,20 @@
     </div>
     <div class="settings-block"><div class="setting-header"><h3>집중 목표</h3><p>하루 기본 목표 5시간 · 변경 기능은 M03에서 제공해.</p></div><div class="setting-info"><span class="status-dot blue"></span>오늘의 진행바는 5시간 기준으로 계산돼.</div></div>
     <div class="settings-block"><div class="setting-header"><h3>데이터와 개인정보</h3><p>로그인이나 서버 없이 현재 브라우저에서만 작동해.</p></div><div class="privacy-warning"><svg class="icon"><use href="#i-info" /></svg><span>브라우저 데이터를 지우거나 시크릿 모드에서 사용하면 기록이 사라질 수 있어. 다른 기기와 동기화되지 않아.</span></div></div>
-    <div class="settings-foot"><span>focus. v0.2.16 · M02</span><button id="settingsDone" type="button" class="button button-primary">완료</button></div>
+    <div class="settings-foot"><span>focus. v0.2.17 · M02</span><button id="settingsDone" type="button" class="button button-primary">완료</button></div>
   </div>
+</dialog>
+
+<dialog id="routineDialog" class="settings-dialog routine-dialog" aria-labelledby="routineDialogTitle">
+  <form id="routineForm" class="modal-content routine-form" novalidate>
+    <div class="modal-heading"><div><div class="modal-eyebrow">ROUTINE BUILDER</div><h2 id="routineDialogTitle">루틴 만들기</h2></div><button type="button" id="routineDialogClose" class="modal-close" aria-label="닫기">✕</button></div>
+    <label class="routine-name-label" for="routineName">루틴 이름<input id="routineName" maxlength="36" required placeholder="예: 나만의 수능 연습 루틴" /></label>
+    <div class="routine-editor-heading"><strong>순서대로 실행할 단계</strong><button id="routineAddStep" type="button" class="tiny-button">+ 단계 추가</button></div>
+    <div id="routineEditorSteps" class="routine-editor-steps"></div>
+    <p class="routine-note">공부·휴식 시간을 순서대로 입력해. 단계별 알람은 아래에서 따로 켜고 끌 수 있어. 실제 수능 시간표는 직접 확인해서 맞춰줘.</p>
+    <p id="routineError" class="form-error" role="alert" hidden></p>
+    <div class="record-actions"><button id="routineCancel" type="button" class="button button-outline">취소</button><button type="submit" class="button button-primary">루틴 저장</button></div>
+  </form>
 </dialog>
 
 <dialog id="recordDialog" class="settings-dialog" aria-labelledby="recordDialogTitle">
@@ -269,6 +307,7 @@
 <script src="src/focus-mode.js?v=0.2.8" defer></script>
 <script src="src/screen-awake.js?v=0.2.15" defer></script>
 <script src="src/glass-mode.js?v=0.2.13" defer></script>
-<script src="src/timer-alarm.js?v=0.2.16" defer></script>
+<script src="src/timer-alarm.js?v=0.2.17" defer></script>
+<script src="src/timer-routines.js?v=0.2.17" defer></script>
 </body>
 </html>
