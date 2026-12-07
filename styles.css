@@ -367,3 +367,115 @@ html.focus-mode-active,html.focus-mode-active body{overflow:hidden;}
   .heatmap-controls{margin-top:16px;}
   .heatmap-controls + .heatmap-grid{margin-top:18px;}
 }
+
+
+/* v0.2.6 — Unified numeric typography.
+   Large value-only displays: Gasoek One.
+   Small numeric values, dates and time readouts: Black Han Sans.
+   Non-numeric headings, Korean labels, input names and subject names keep their styles. */
+
+/* Large numerical readouts. Separate from regular labels so the rest of the UI stays legible. */
+.timer-digits,
+.summary-card strong,
+#insightTotal,
+#insightSessionCount,
+.focus-clock {
+  font-family: "Gasoek One", sans-serif;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+.timer-digits {
+  font-size: clamp(38px, 6vw, 82px);
+  line-height: 1.24;
+  letter-spacing: 2px;
+  max-width: 100%;
+}
+.timer-digits.long-duration {
+  font-size: clamp(32px, 4.65vw, 62px);
+}
+.summary-card strong {
+  font-size: clamp(23px, 2.45vw, 37px);
+  line-height: 1.25;
+  letter-spacing: .005em;
+}
+#insightTotal,
+#insightSessionCount {
+  font-size: clamp(21px, 2.4vw, 32px);
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+/* This field is a subject NAME, not a numeric measurement. */
+#insightTopSubject {
+  font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -.03em;
+}
+
+/* Small value and date labels across timer, history, settings and statistics. */
+.today-date,
+.version-mini,
+#progressText,
+#todayMiniTotal,
+.progress-detail span:last-child,
+.period-tag,
+.subtle-count,
+.recent-duration,
+.recent-info > span,
+.page-footer,
+.history-countbar span,
+.history-detail,
+.history-duration,
+.paging-bar,
+#recordNet,
+#insightTopDuration,
+.breakdown-title > span,
+.bar-label,
+.chart-bars .bar-label,
+.muted-foot,
+.heatmap-foot {
+  font-family: "Black Han Sans", sans-serif;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .005em;
+}
+
+/* Date/number fields and numeric counters; leave subject-name text inputs untouched. */
+.filter-bar input[type="date"],
+.record-fields input[type="datetime-local"],
+.record-fields input[type="number"] {
+  font-family: "Black Han Sans", sans-serif;
+  font-weight: 400;
+  letter-spacing: .005em;
+}
+
+/* Data badges, heatmap tooltip labels, and other small on-screen counters. */
+.source-badge,
+.history-countbar strong,
+#recordBreak,
+#recordStart,
+#recordEnd {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Preserve the 6px gap in the full-screen Gasoek clock. */
+.focus-clock {
+  letter-spacing: 6px;
+}
+
+@media (max-width: 1060px) {
+  .timer-digits { font-size: clamp(39px, 7.8vw, 74px); }
+  .timer-digits.long-duration { font-size: clamp(32px, 6.2vw, 56px); }
+  .summary-card strong { font-size: clamp(22px, 3.3vw, 34px); }
+}
+
+@media (max-width: 700px) {
+  .timer-digits {
+    font-size: clamp(28px, 8.2vw, 50px);
+    letter-spacing: 1px;
+  }
+  .timer-digits.long-duration { font-size: clamp(26px, 6.6vw, 42px); }
+  .summary-card strong { font-size: clamp(18px, 4.6vw, 30px); }
+  #insightTotal, #insightSessionCount { font-size: clamp(20px, 4.8vw, 29px); }
+  /* Let the full-screen clock retain its already-tested responsive sizes. */
+}
