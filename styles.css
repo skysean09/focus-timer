@@ -247,3 +247,52 @@ button:focus-visible,input:focus-visible,a:focus-visible { outline: 2px solid va
 .muted-foot{font-size:11px;color:#778294;margin:14px 0 0;}
 @media(max-width:1000px){.insights-grid{grid-template-columns:1fr}.insight-summary{gap:12px}.history-row{gap:12px}}
 @media(max-width:700px){.m02-heading{margin:0 4px 22px}.m02-heading .button{width:100%;}.m02-panel{padding:17px 15px}.filter-bar{gap:10px}.filter-bar>label{flex:1;min-width:130px}.custom-range{width:100%}.custom-range label{flex:1}.history-row{flex-wrap:wrap}.history-row-info{flex-basis:calc(100% - 140px)}.history-duration{margin-left:auto;font-size:16px}.history-row-actions{flex-basis:100%;justify-content:flex-end}.insight-summary{grid-template-columns:1fr 1fr}.insight-stat{padding:17px}.insight-stat:last-child{grid-column:1/-1}.insight-panel{padding:18px}.record-fields{grid-template-columns:1fr}.record-modal{max-height:86vh;overflow-y:auto}.record-fields input{width:100%}.history-countbar{align-items:flex-start}}
+
+
+/* v0.2.2 — fullscreen clock. Only the clock and the logo use Gasoek One. */
+.focus-open{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 15px;color:#e5e7ec;background:#17191f;border:1px solid rgba(255,255,255,.12);border-radius:12px;font-size:14px;font-weight:700;white-space:nowrap;}
+.focus-open:hover{background:#222632;}
+.focus-open .icon{width:18px;height:18px;}
+html.focus-mode-active,html.focus-mode-active body{overflow:hidden;}
+.focus-overlay{position:fixed;inset:0;z-index:1000;width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate;padding:clamp(18px,3.5vw,46px);background:radial-gradient(ellipse at 50% 45%,#171c2b 0%,#0b0d13 57%,#080a0e 100%);color:#f3f4f9;overflow-y:auto;overflow-x:hidden;}
+.focus-overlay:fullscreen{width:100%;height:100%;height:100dvh;}
+.focus-overlay-top{display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.focus-overlay-mark{font-family:"Gasoek One",sans-serif;font-size:clamp(23px,2.5vw,38px);font-weight:400;letter-spacing:-.04em;line-height:1.1;}
+.focus-exit{display:inline-flex;align-items:center;gap:10px;justify-content:center;background:#20242e;border:1px solid rgba(255,255,255,.14);border-radius:999px;color:#e3e7f0;padding:12px 18px;font-size:14px;font-weight:700;}
+.focus-exit:hover{background:#2b3140;}
+.focus-exit kbd{font-family:inherit;font-size:11px;color:#919bad;border:1px solid rgba(255,255,255,.15);border-radius:5px;padding:3px 5px;}
+.focus-overlay-center{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:34px 0;gap:0;width:100%;}
+.focus-overline{font-size:clamp(11px,1vw,14px);letter-spacing:.24em;font-weight:800;color:#8fa7ff;margin:0 0 clamp(12px,3vh,24px);}
+.focus-subject{font-size:clamp(17px,2vw,26px);font-weight:700;letter-spacing:-.025em;color:#c4ccdc;margin:0 0 clamp(6px,2vh,18px);}
+.focus-clock{font-family:"Gasoek One",sans-serif;font-size:clamp(36px,min(9.7vw,18vh),160px);font-weight:400;line-height:1.25;letter-spacing:-.035em;white-space:nowrap;max-width:100%;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";text-align:center;}
+.focus-clock.long-duration{font-size:clamp(30px,min(8vw,15vh),130px);}
+.focus-status{display:inline-flex;align-items:center;gap:9px;margin:clamp(12px,3vh,26px) 0 0;font-size:14px;color:#a4aec0;font-weight:700;}
+.focus-status-dot{width:9px;height:9px;border-radius:50%;background:#727b8d;}
+.focus-overlay[data-state="running"] .focus-status{color:#91e59b;}
+.focus-overlay[data-state="running"] .focus-status-dot{background:var(--green);box-shadow:0 0 0 5px rgba(88,196,87,.1);}
+.focus-overlay[data-state="paused"] .focus-status{color:#ffe295;}
+.focus-overlay[data-state="paused"] .focus-status-dot{background:var(--yellow);}
+.focus-overlay-actions{display:flex;justify-content:center;gap:13px;flex-wrap:wrap;margin-top:clamp(20px,5vh,46px);max-width:100%;}
+.focus-overlay-primary,.focus-overlay-finish{border-radius:999px;min-height:54px;padding:14px 27px;font-size:16px;font-weight:800;white-space:nowrap;}
+.focus-overlay-primary{background:var(--blue);color:white;border:1px solid var(--blue);min-width:180px;}
+.focus-overlay[data-state="running"] .focus-overlay-primary{background:var(--yellow);border-color:var(--yellow);color:#111318;}
+.focus-overlay-finish{background:rgba(88,196,87,.09);color:#a4edab;border:1px solid rgba(88,196,87,.38);min-width:154px;}
+.focus-overlay-bottom{text-align:center;font-size:12px;letter-spacing:.08em;color:#6e7789;}
+@media(max-width:700px){
+  .focus-open{padding:9px 11px;font-size:12px;gap:5px;}
+  .focus-open .icon{width:16px;height:16px;}
+  .focus-overlay{padding:18px 16px;}
+  .focus-exit{padding:10px 12px;font-size:12px;}
+  .focus-exit kbd{display:none;}
+  .focus-clock{font-size:clamp(32px,9.4vw,72px);letter-spacing:-.035em;}
+  .focus-clock.long-duration{font-size:clamp(27px,8vw,56px);}
+  .focus-overlay-actions{width:100%;gap:10px;}
+  .focus-overlay-primary,.focus-overlay-finish{min-width:0;flex:1 1 145px;font-size:14px;padding:14px 12px;}
+}
+@media(max-height:460px){
+  .focus-overlay-center{padding:8px 0;}
+  .focus-overline,.focus-overlay-bottom{display:none;}
+  .focus-subject{margin-bottom:0;}
+  .focus-clock{font-size:clamp(30px,min(8vw,19vh),110px);}
+  .focus-overlay-actions{margin-top:8px;}
+}
