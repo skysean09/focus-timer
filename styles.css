@@ -518,3 +518,183 @@ html.focus-mode-active,html.focus-mode-active body{overflow:hidden;}
     transition: none;
   }
 }
+
+
+/* v0.2.9 — Optional RGB light diffusing through frosted glass.
+   No visual changes when rgb-glass-mode is OFF. */
+
+/* Settings: an accessible switch with a small, always-visible visual preview. */
+.glass-setting-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 16px;
+  padding: 15px 14px;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 15px;
+  background: rgba(17,20,27,.7);
+  cursor: pointer;
+}
+.glass-setting-preview {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 13px;
+  background:
+    radial-gradient(circle at 15% 24%,rgba(77,113,255,.83),transparent 54%),
+    radial-gradient(circle at 92% 18%,rgba(224,28,72,.71),transparent 53%),
+    radial-gradient(circle at 70% 92%,rgba(88,196,87,.68),transparent 57%),#161c2d;
+  box-shadow: 0 0 18px rgba(77,113,255,.14);
+}
+.glass-setting-preview-pane {
+  width: 32px;
+  height: 33px;
+  border: 1px solid rgba(255,255,255,.45);
+  border-radius: 9px;
+  background: rgba(232,240,255,.14);
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.25),0 7px 17px rgba(0,0,0,.15);
+}
+.glass-setting-description {flex: 1;min-width: 0;display: flex;flex-direction: column;gap: 5px;}
+.glass-setting-description strong {font-size: 14px;color: #edf2ff;}
+.glass-setting-description small {font-size: 11px;color: #8793a8;line-height: 1.5;}
+.glass-switch {width: 47px;height: 27px;position: relative;flex: 0 0 47px;}
+.glass-switch input {position: absolute;inset: 0;margin: 0;width: 100%;height: 100%;opacity: 0;cursor: pointer;z-index: 2;}
+.glass-switch-track {
+  display: block;width: 100%;height: 100%;border-radius: 999px;
+  background: #393d48;
+  border: 1px solid rgba(255,255,255,.16);
+  transition: background .2s ease,border-color .2s ease;
+}
+.glass-switch-track::before {
+  content: "";position: absolute;top: 4px;left: 4px;
+  width: 19px;height: 19px;border-radius: 50%;
+  background: #fff;box-shadow: 0 1px 5px rgba(0,0,0,.28);
+  transition: transform .2s ease;
+}
+.glass-switch input:checked + .glass-switch-track {background: #4d71ff;border-color: #92a7ff;}
+.glass-switch input:checked + .glass-switch-track::before {transform: translateX(20px);}
+.glass-switch input:focus-visible + .glass-switch-track {outline: 2px solid #b9caff;outline-offset: 3px;}
+
+/* Three broad RGB lights behind the page, with soft light that follows the pointer. */
+html.rgb-glass-mode body {background: #0b0d15;}
+html.rgb-glass-mode body::before,
+html.rgb-glass-mode body::after {
+  content: "";position: fixed;pointer-events: none;z-index: 0;
+}
+html.rgb-glass-mode body::before {
+  inset: -8%;
+  background:
+    radial-gradient(ellipse 48% 43% at 9% 17%, rgba(77,113,255,.23), transparent 78%),
+    radial-gradient(ellipse 43% 39% at 97% 16%, rgba(224,28,72,.15), transparent 76%),
+    radial-gradient(ellipse 46% 42% at 70% 95%, rgba(88,196,87,.15), transparent 80%),
+    radial-gradient(ellipse 35% 30% at 33% 83%, rgba(112,82,211,.12), transparent 80%);
+  animation: rgbGlassDrift 24s ease-in-out infinite alternate;
+}
+html.rgb-glass-mode body::after {
+  inset: 0;
+  background: radial-gradient(circle 340px at var(--glass-light-x,50vw) var(--glass-light-y,45vh),
+    rgba(127,153,255,.14),rgba(224,28,72,.04) 38%,transparent 78%);
+}
+html.rgb-glass-mode .app {position: relative;z-index: 1;}
+@keyframes rgbGlassDrift {
+  from {transform: translate3d(-1.6%,-1.2%,0) scale(1);}
+  to {transform: translate3d(1.6%,1.6%,0) scale(1.045);}
+}
+
+/* Glass panels let the background lights diffuse softly beneath their surface. */
+html.rgb-glass-mode .card {
+  background:
+    radial-gradient(circle at 6% 4%,rgba(104,131,255,.10),transparent 48%) padding-box,
+    radial-gradient(circle at 97% 96%,rgba(232,75,127,.07),transparent 52%) padding-box,
+    linear-gradient(150deg,rgba(36,42,61,.62),rgba(15,19,31,.68) 76%) padding-box,
+    linear-gradient(128deg,rgba(142,169,255,.42),rgba(255,255,255,.12) 33%,
+      rgba(229,95,145,.24) 72%,rgba(111,211,146,.28)) border-box;
+  border: 1px solid transparent;
+  -webkit-backdrop-filter: blur(22px) saturate(137%);
+  backdrop-filter: blur(22px) saturate(137%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08),
+    0 18px 44px rgba(0,0,0,.2),0 0 28px rgba(77,113,255,.035);
+}
+html.rgb-glass-mode .site-header,
+html.rgb-glass-mode .bottom-nav {
+  background: rgba(18,21,33,.57);
+  border-color: rgba(169,183,239,.17);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(18px) saturate(135%);
+}
+html.rgb-glass-mode .settings-open,
+html.rgb-glass-mode .focus-open,
+html.rgb-glass-mode .subject-chip,
+html.rgb-glass-mode .heatmap-toggle,
+html.rgb-glass-mode .glass-setting-row {
+  background: rgba(39,45,65,.48);
+  border-color: rgba(176,194,255,.18);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+html.rgb-glass-mode .modal-content,
+html.rgb-glass-mode .confirm-body {
+  background:
+    radial-gradient(circle at 4% 0%,rgba(77,113,255,.12),transparent 54%),
+    radial-gradient(circle at 100% 100%,rgba(224,28,72,.075),transparent 52%),
+    linear-gradient(145deg,rgba(37,42,61,.82),rgba(13,17,28,.87));
+  border-color: rgba(174,191,255,.26);
+  -webkit-backdrop-filter: blur(25px) saturate(140%);
+  backdrop-filter: blur(25px) saturate(140%);
+}
+html.rgb-glass-mode .button-primary,
+html.rgb-glass-mode .focus-overlay-primary {
+  box-shadow: 0 7px 22px rgba(77,113,255,.18),inset 0 1px 0 rgba(255,255,255,.13);
+}
+
+/* Fullscreen clock: softly illuminated frosted pane, never obscuring the numbers. */
+html.rgb-glass-mode .focus-overlay {
+  background: linear-gradient(145deg,rgba(12,16,29,.93),rgba(9,12,21,.96));
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+}
+html.rgb-glass-mode .focus-overlay::before,
+html.rgb-glass-mode .focus-overlay::after {
+  content: "";position: absolute;inset: 0;pointer-events: none;z-index: 0;
+}
+html.rgb-glass-mode .focus-overlay::before {
+  background:
+    radial-gradient(ellipse 53% 48% at 10% 24%,rgba(77,113,255,.18),transparent 83%),
+    radial-gradient(ellipse 46% 38% at 96% 20%,rgba(224,28,72,.105),transparent 82%),
+    radial-gradient(ellipse 47% 37% at 56% 91%,rgba(88,196,87,.11),transparent 83%);
+  animation: rgbGlassDrift 24s ease-in-out infinite alternate;
+}
+html.rgb-glass-mode .focus-overlay::after {
+  background: radial-gradient(circle 320px at var(--glass-light-x,50vw) var(--glass-light-y,46vh),
+    rgba(122,156,255,.08),transparent 80%);
+}
+html.rgb-glass-mode .focus-overlay > .focus-overlay-top,
+html.rgb-glass-mode .focus-overlay > .focus-overlay-center,
+html.rgb-glass-mode .focus-overlay > .focus-overlay-bottom {
+  position: relative;
+  z-index: 1;
+}
+html.rgb-glass-mode .focus-clock {
+  text-shadow: 0 0 32px rgba(169,186,255,.055);
+}
+@media (max-width:700px) {
+  .glass-setting-row {gap: 10px;padding: 12px 10px;}
+  .glass-setting-preview {flex-basis: 42px;width: 42px;height: 42px;}
+  .glass-setting-description small {font-size: 10px;}
+  html.rgb-glass-mode body::before,
+  html.rgb-glass-mode .focus-overlay::before {animation: none;}
+  html.rgb-glass-mode .card {
+    -webkit-backdrop-filter: blur(14px) saturate(128%);
+    backdrop-filter: blur(14px) saturate(128%);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  html.rgb-glass-mode body::before,
+  html.rgb-glass-mode .focus-overlay::before {animation: none!important;}
+  .glass-switch-track,.glass-switch-track::before {transition: none;}
+}
