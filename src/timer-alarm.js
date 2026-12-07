@@ -1,4 +1,4 @@
-/* focus. v0.2.17 — Alarm for stopwatch milestones and saved routine steps.
+/* focus. v0.2.18 — Alarm for stopwatch milestones and saved routine steps.
    Audio is fail-closed: never use the system default speakers. */
 (() => {
   'use strict';
@@ -129,7 +129,15 @@
   async function notifyRoutine(label, stepAlarm) {
     if (!stepAlarm || !prefs.enabled) return;
     const played = await playSafeSound();
-    if (!played) app.toast(label + ' 완료 · 이어폰 출력을 확인할 수 없어 소리는 생략했어.');
+    if (!played) {
+      // Keep the immersive timer completely uninterrupted between routine steps.
+      const overlay=document.getElementById('focusOverlay');
+      if (overlay && !overlay.hidden) {
+        status.textContent=label + ' 완료 · 이어폰 출력 미확인으로 소리 생략';
+      } else {
+        app.toast(label + ' 완료 · 이어폰 출력을 확인할 수 없어 소리는 생략했어.');
+      }
+    }
   }
 
   outputButton.addEventListener('click', async () => {
