@@ -1,4 +1,4 @@
-/* focus. v0.2.12 — independently randomized, drifting RGB glass lights.
+/* focus. v0.2.13 — visible independent RGB light paths and randomized blooming.
    Only operates in RGB glass mode. Preference is separate from study records. */
 (() => {
   'use strict';
@@ -44,15 +44,31 @@
 
     const w = window.innerWidth || 900;
     const h = window.innerHeight || 650;
-    const size = clamp(Math.min(w, h) * random(.87, 1.66), 320, 1160);
-    const cx = random(-.08, 1.08) * w;
-    const cy = random(-.08, 1.08) * h;
-    const dx = clamp(cx + random(-.43, .43) * w, -.15*w, 1.15*w);
-    const dy = clamp(cy + random(-.43, .43) * h, -.15*h, 1.15*h);
-    const peak = random(.35, .79);
-    const duration = random(7600, 14500);
-    const startScale = random(.66, .89);
-    const endScale = random(1.12, 1.52);
+    // Smaller, brighter, mobile-friendly pools of light make drifting observable.
+    const size = clamp(Math.min(w, h) * random(.72, 1.32), 280, 910);
+    const cx = random(-.05, 1.05) * w;
+    const cy = random(-.05, 1.05) * h;
+    // Make each light visibly travel instead of wandering a few pixels.
+    let dx = cx, dy = cy;
+    for (let attempts = 0; attempts < 8; attempts++) {
+      const candidateX = random(-.08, 1.08) * w;
+      const candidateY = random(-.08, 1.08) * h;
+      if (Math.hypot(candidateX - cx, candidateY - cy) > Math.min(w, h) * .55) {
+        dx = candidateX;
+        dy = candidateY;
+        break;
+      }
+    }
+    if (dx === cx && dy === cy) {
+      dx = cx > w / 2 ? .12 * w : .88 * w;
+      dy = cy > h / 2 ? .15 * h : .85 * h;
+    }
+    const bendX = random(-.10, .10) * w;
+    const bendY = random(-.12, .12) * h;
+    const peak = random(.68, 1);
+    const duration = random(6900, 11900);
+    const startScale = random(.64, .87);
+    const endScale = random(1.17, 1.46);
     const tx = (xx, yy, scale) =>
       'translate3d(' + Math.round(xx - size/2) + 'px,' +
       Math.round(yy - size/2) + 'px,0) scale(' + scale.toFixed(3) + ')';
@@ -61,25 +77,27 @@
     el.style.height = Math.round(size) + 'px';
 
     if (typeof el.animate !== 'function') {
-      el.style.opacity = '.23';
+      // Show a static glow on browsers without the Web Animations API.
+      el.style.opacity = '.34';
       el.style.transform = tx(cx,cy,1);
       task.timer = window.setTimeout(() => animateOne(el, scene), duration);
       return;
     }
 
     task.animation = el.animate([
-      { offset: 0,    opacity: 0,           transform: tx(cx,cy,startScale) },
-      { offset: .20,  opacity: peak*.65,    transform: tx(cx+(dx-cx)*.15,cy+(dy-cy)*.15,(startScale+1)*.5) },
-      { offset: .47,  opacity: peak,        transform: tx(cx+(dx-cx)*.46,cy+(dy-cy)*.46,1.05) },
-      { offset: .74,  opacity: peak*.54,    transform: tx(cx+(dx-cx)*.78,cy+(dy-cy)*.78,endScale*.92) },
-      { offset: 1,    opacity: 0,           transform: tx(dx,dy,endScale) }
+      { offset: 0,   opacity: 0,         transform: tx(cx,cy,startScale) },
+      { offset: .12, opacity: peak*.64,  transform: tx(cx+(dx-cx)*.1,cy+(dy-cy)*.1,startScale+.13) },
+      { offset: .35, opacity: peak,      transform: tx(cx+(dx-cx)*.32+bendX,cy+(dy-cy)*.32+bendY,1.02) },
+      { offset: .60, opacity: peak*.84,  transform: tx(cx+(dx-cx)*.62+bendX*.6,cy+(dy-cy)*.62+bendY*.6,1.18) },
+      { offset: .82, opacity: peak*.44,  transform: tx(cx+(dx-cx)*.85,cy+(dy-cy)*.85,endScale*.96) },
+      { offset: 1,   opacity: 0,         transform: tx(dx,dy,endScale) }
     ], { duration, easing: 'ease-in-out', fill: 'none' });
 
     task.animation.onfinish = () => {
       task.animation = null;
       if (!enabled || activeScene !== scene || document.hidden) return;
       // Each light decides its own next appearance, not tied to the others.
-      task.timer = window.setTimeout(() => animateOne(el, scene), random(500, 4300));
+      task.timer = window.setTimeout(() => animateOne(el, scene), random(200, 1700));
     };
   }
 
@@ -95,7 +113,7 @@
       const task = { timer: null, animation: null };
       glowTasks.set(el, task);
       // Independent randomized arrivals; occasionally several blooms overlap.
-      task.timer = window.setTimeout(() => animateOne(el, scene), random(0, 3800));
+      task.timer = window.setTimeout(() => animateOne(el, scene), random(0, 900));
     });
   }
 
