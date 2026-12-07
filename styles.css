@@ -698,3 +698,98 @@ html.rgb-glass-mode .focus-clock {
   html.rgb-glass-mode .focus-overlay::before {animation: none!important;}
   .glass-switch-track,.glass-switch-track::before {transition: none;}
 }
+
+
+/* v0.2.10 — 12-second RGB glass breathing loop: purple → pink → cyan.
+   Only the active glass mode paints or animates the ambient lights. */
+.rgb-ambient {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: layout style paint;
+}
+html.rgb-glass-mode .rgb-ambient {display: block;}
+.rgb-glow {
+  position: absolute;
+  width: min(76vw, 1050px);
+  height: min(77vh, 780px);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: center;
+  will-change: opacity, transform;
+  animation: rgbGlassBreathe 12s ease-in-out infinite both;
+}
+.rgb-glow--purple {
+  left: -23%;
+  top: -27%;
+  background: radial-gradient(ellipse at center,
+    rgba(125,73,230,.76) 0%, rgba(105,72,231,.46) 31%,
+    rgba(91,67,197,.18) 58%, transparent 80%);
+  animation-delay: -3s;
+}
+.rgb-glow--pink {
+  right: -24%;
+  top: -15%;
+  background: radial-gradient(ellipse at center,
+    rgba(224,63,171,.70) 0%, rgba(229,61,143,.40) 34%,
+    rgba(196,38,102,.15) 60%, transparent 80%);
+  animation-delay: -11s;
+}
+.rgb-glow--cyan {
+  right: -15%;
+  bottom: -35%;
+  background: radial-gradient(ellipse at center,
+    rgba(28,174,232,.67) 0%, rgba(20,126,234,.37) 37%,
+    rgba(34,168,162,.13) 60%, transparent 82%);
+  animation-delay: -7s;
+}
+@keyframes rgbGlassBreathe {
+  0%,100% {opacity: .03;transform: scale(.70) translate3d(0,0,0);}
+  18% {opacity: .58;transform: scale(.92) translate3d(1%,-1%,0);}
+  28% {opacity: .90;transform: scale(1.08) translate3d(1%,0,0);}
+  42% {opacity: .47;transform: scale(1.24) translate3d(-1%,1%,0);}
+  60% {opacity: .04;transform: scale(1.41) translate3d(0,2%,0);}
+  83% {opacity: .025;transform: scale(.90) translate3d(0,0,0);}
+}
+/* Replace the previous barely-moving blanket light with separate overlapping blooms. */
+html.rgb-glass-mode body::before,
+html.rgb-glass-mode .focus-overlay::before {
+  animation: none;
+  opacity: .20;
+}
+html.rgb-glass-mode .focus-overlay > .rgb-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+html.rgb-glass-mode .focus-overlay .rgb-glow {
+  width: min(85vw,1150px);
+  height: min(80vh,900px);
+}
+html.rgb-glass-mode .focus-overlay .rgb-glow--purple {left:-19%;top:-29%;}
+html.rgb-glass-mode .focus-overlay .rgb-glow--pink {right:-20%;top:-20%;}
+html.rgb-glass-mode .focus-overlay .rgb-glow--cyan {right:-15%;bottom:-38%;}
+
+@media(max-width:700px) {
+  html.rgb-glass-mode .rgb-glow {
+    /* Keep motion on phones; avoid expensive CSS blur filters. */
+    width: 93vmax;
+    height: 88vmax;
+  }
+  html.rgb-glass-mode .rgb-glow--purple {left:-52%;top:-10%;}
+  html.rgb-glass-mode .rgb-glow--pink {right:-53%;top:9%;}
+  html.rgb-glass-mode .rgb-glow--cyan {right:-38%;bottom:-28%;}
+  html.rgb-glass-mode .focus-overlay .rgb-glow {width:95vmax;height:91vmax;}
+}
+@media(prefers-reduced-motion:reduce) {
+  html.rgb-glass-mode .rgb-glow {
+    animation: none !important;
+    opacity: .29;
+    transform: scale(1);
+    will-change: auto;
+  }
+}
