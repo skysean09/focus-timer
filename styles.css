@@ -258,9 +258,9 @@ html.focus-mode-active,html.focus-mode-active body{overflow:hidden;}
 .focus-overlay:fullscreen{width:100%;height:100%;height:100dvh;}
 .focus-overlay-top{display:flex;align-items:center;justify-content:space-between;gap:16px;}
 .focus-overlay-mark{font-family:"Gasoek One",sans-serif;font-size:clamp(23px,2.5vw,38px);font-weight:400;letter-spacing:-.04em;line-height:1.1;}
-.focus-exit{display:inline-flex;align-items:center;gap:10px;justify-content:center;background:#20242e;border:1px solid rgba(255,255,255,.14);border-radius:999px;color:#e3e7f0;padding:12px 18px;font-size:14px;font-weight:700;}
-.focus-exit:hover{background:#2b3140;}
-.focus-exit kbd{font-family:inherit;font-size:11px;color:#919bad;border:1px solid rgba(255,255,255,.15);border-radius:5px;padding:3px 5px;}
+
+
+
 .focus-overlay-center{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:34px 0;gap:0;width:100%;}
 .focus-overline{font-size:clamp(11px,1vw,14px);letter-spacing:.24em;font-weight:800;color:#8fa7ff;margin:0 0 clamp(12px,3vh,24px);}
 .focus-subject{font-size:clamp(17px,2vw,26px);font-weight:700;letter-spacing:-.025em;color:#c4ccdc;margin:0 0 clamp(6px,2vh,18px);}
@@ -282,8 +282,8 @@ html.focus-mode-active,html.focus-mode-active body{overflow:hidden;}
   .focus-open{padding:9px 11px;font-size:12px;gap:5px;}
   .focus-open .icon{width:16px;height:16px;}
   .focus-overlay{padding:18px 16px;}
-  .focus-exit{padding:10px 12px;font-size:12px;}
-  .focus-exit kbd{display:none;}
+
+
   .focus-clock{font-size:clamp(31px,9.1vw,70px);letter-spacing:6px;}
   .focus-clock.long-duration{font-size:clamp(26px,7.76vw,54px);}
   .focus-overlay-actions{width:100%;gap:10px;}
@@ -295,4 +295,55 @@ html.focus-mode-active,html.focus-mode-active body{overflow:hidden;}
   .focus-subject{margin-bottom:0;}
   .focus-clock{font-size:clamp(29px,min(7.76vw,18.43vh),107px);}
   .focus-overlay-actions{margin-top:8px;}
+}
+
+
+/* v0.2.4 — Pull-down sheet dismissal (native fullscreen keeps dashboard underneath). */
+.focus-overlay {
+  transform: translate3d(0,var(--pull-y,0px),0);
+  transition: transform .34s cubic-bezier(.2,.8,.2,1), border-radius .26s ease;
+  will-change: transform;
+  touch-action: none;
+  overscroll-behavior: contain;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.focus-overlay button{touch-action:manipulation;}
+.focus-overlay.is-dragging {
+  transition: none;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -8px 60px rgba(0,0,0,.28);
+}
+.focus-overlay.is-closing {
+  transform: translate3d(0,110vh,0);
+  transform: translate3d(0,110dvh,0);
+  transition: transform .4s cubic-bezier(.2,.85,.26,1);
+  border-radius: 24px 24px 0 0;
+}
+.focus-drag-handle {
+  position:absolute;
+  top:12px;
+  left:50%;
+  transform:translateX(-50%);
+  width:48px;
+  height:5px;
+  background:rgba(210,220,250,.33);
+  border-radius:99px;
+  pointer-events:none;
+}
+.focus-overlay-bottom {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:9px;
+  font-size:12px;
+  letter-spacing:.015em;
+  pointer-events:none;
+}
+.focus-overlay-bottom span {font-size:19px;color:#9fb1fa;}
+@media (max-height:460px){
+  .focus-overlay-bottom{display:flex;font-size:10px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .focus-overlay,.focus-overlay.is-closing,.focus-overlay.is-dragging{transition:none !important;}
 }
