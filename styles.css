@@ -497,3 +497,24 @@ html.focus-mode-active,html.focus-mode-active body{overflow:hidden;}
     transition: none;
   }
 }
+
+
+/* v0.2.8 — fullscreen action buttons appear only on tap (5-second window). */
+.focus-overlay-actions {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .65s ease, visibility 0s linear .65s;
+}
+.focus-overlay-actions.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity .18s ease-out, visibility 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .focus-overlay-actions,
+  .focus-overlay-actions.is-visible {
+    transition: none;
+  }
+}
