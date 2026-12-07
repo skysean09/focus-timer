@@ -1,4 +1,4 @@
-/* focus. v0.2.19 — stopwatch, countdown timer and saved exam routines.
+/* focus. v0.2.20 — stopwatch, countdown timer and saved exam routines.
    Separately saved from stopwatch records; no automatic fabricated study history. */
 (() => {
   'use strict';
@@ -153,6 +153,8 @@
     const live=!!run && ['running','paused'].includes(run.status);
     const remaining=run && run.status==='complete'?0:run
       ? Math.max(0,stepMs(run.steps[0])-elapsedInStep()):data.countdownSeconds*1000;
+    // While counting down, leave only the large time display visible.
+    $('countdownSet').hidden=live;
     for(const field of [els.hours,els.minutes,els.seconds]) field.disabled=live;
     if(!live) {
       els.hours.value=String(Math.floor(data.countdownSeconds/3600));
