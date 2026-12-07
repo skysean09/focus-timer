@@ -1,4 +1,4 @@
-/* focus. v0.2.17 — customizable study/exam countdown routines.
+/* focus. v0.2.18 — stopwatch, countdown timer and saved exam routines.
    Separately saved from stopwatch records; no automatic fabricated study history. */
 (() => {
   'use strict';
@@ -11,9 +11,15 @@
   if (!app || !C || !card || !runtime || !dialog) return;
 
   const KEY = 'focus.timer.routines.v1';
+  const COUNTDOWN_ID = '__manual_countdown__';
   const root = document.documentElement;
   const els = {
     basic:$('timerModeBasic'),routine:$('timerModeRoutine'),
+    timerPanel:$('timerPanel'),countdownRuntime:$('countdownRuntime'),
+    kindCountdown:$('timerKindCountdown'),kindRoutine:$('timerKindRoutine'),
+    hours:$('countdownHours'),minutes:$('countdownMinutes'),seconds:$('countdownSeconds'),
+    countdownClock:$('countdownClock'),countdownStatus:$('countdownStatus'),
+    countdownPlay:$('countdownStartPause'),countdownReset:$('countdownReset'),
     picker:$('routineSelect'),create:$('routineCreate'),edit:$('routineEdit'),delete:$('routineDelete'),
     title:$('routineStepName'),clock:$('routineClock'),tag:$('routineStepTag'),
     progress:$('routineProgress'),steps:$('routineSteps'),
@@ -36,7 +42,10 @@
       {type:'study',name:'탐구 2',minutes:30,alarm:true}
     ]
   };
-  let data = {mode:'basic',selectedId:example.id,routines:[example],run:null};
+  let data = {
+    mode:'stopwatch',timerVariant:'countdown',countdownSeconds:1500,
+    selectedId:example.id,routines:[example],run:null
+  };
   let editingId = null;
 
   function validateStep(x) {
@@ -59,11 +68,23 @@
       const routines=raw.routines.map(validateRoutine);
       if (!routines.length) return;
       const selectedId=routines.some(x=>x.id===raw.selectedId)?raw.selectedId:routines[0].id;
-      const mode=raw.mode==='routine'?'routine':'basic';
-      data={mode,selectedId,routines,run:null};
+      // Retain saved routines and continue old v0.2.17 mode selection.
+      const mode=raw.mode==='routine'||raw.mode==='timer'?'timer':'stopwatch';
+      const timerVariant=raw.timerVariant==='routine'||raw.timerVariant==='countdown'
+        ? raw.timerVariant : raw.mode==='routine'?'routine':'countdown';
+      const countdownSeconds=Number.isInteger(raw.countdownSeconds) &&
+        raw.countdownSeconds>=1 && raw.countdownSeconds<=86399 ? raw.countdownSeconds : 1500;
+      data={mode,timerVariant,countdownSeconds,selectedId,routines,run:null};
       if (raw.run && raw.run.status && ['running','paused','complete'].includes(raw.run.status)) {
         const id=raw.run.routineId;
-        const definition=routines.find(x=>x.id===id);
+        const manualStep=Array.isArray(raw.run.steps)?raw.run.steps[0]:null;
+        const manualValid=id===COUNTDOWN_ID && raw.run.steps.length===1 &&
+          manualStep && Number.isInteger(manualStep.durationMs) &&
+          manualStep.durationMs>=1000 && manualStep.durationMs<=86399000;
+        const definition=manualValid
+          ? {steps:[{type:'study',name:'일반 타이머',durationMs:manualStep.durationMs,
+              minutes:manualStep.durationMs/60000,alarm:true}]}
+          : routines.find(x=>x.id===id);
         const idx=Number(raw.run.index);
         const elapsed=Number(raw.run.elapsedMs);
         const since=Number(raw.run.since);
@@ -100,7 +121,7 @@
     return r.elapsedMs + (r.status==='running'?Math.max(0,now-r.since):0);
   }
   function syncRootClass() {
-    root.classList.toggle('routine-mode-running', data.mode==='routine' &&
+    root.classList.toggle('routine-mode-running', data.mode==='timer' &&
       data.run && data.run.status==='running');
   }
 
@@ -114,21 +135,63 @@
     });
     els.picker.value=data.selectedId;
   }
+  const stepMs = step => step.durationMs || step.minutes*60000;
+  const inTimer = () => data.mode==='timer';
+  const inRoutine = () => inTimer() && data.timerVariant==='routine';
+  const selectedRun = () => data.run && data.run.routineId===
+    (data.timerVariant==='countdown'?COUNTDOWN_ID:data.selectedId) ? data.run : null;
+
+  function configuredSeconds() {
+    const h=Number(els.hours.value), m=Number(els.minutes.value), sec=Number(els.seconds.value);
+    if (![h,m,sec].every(Number.isInteger) || h<0 || h>23 ||
+        m<0 || m>59 || sec<0 || sec>59 || h+m+sec===0) return null;
+    return h*3600+m*60+sec;
+  }
+
+  function drawCountdown() {
+    const run=selectedRun();
+    const live=!!run && ['running','paused'].includes(run.status);
+    const remaining=run && run.status==='complete'?0:run
+      ? Math.max(0,stepMs(run.steps[0])-elapsedInStep()):data.countdownSeconds*1000;
+    for(const field of [els.hours,els.minutes,els.seconds]) field.disabled=live;
+    if(!live) {
+      els.hours.value=String(Math.floor(data.countdownSeconds/3600));
+      els.minutes.value=String(Math.floor(data.countdownSeconds%3600/60));
+      els.seconds.value=String(data.countdownSeconds%60);
+    }
+    els.countdownClock.textContent=seconds(remaining);
+    els.countdownStatus.textContent=!run?'시간을 설정하고 시작해줘.'
+      :run.status==='running'?'카운트다운 진행 중'
+      :run.status==='paused'?'일시정지 중 · 계속할 수 있어.'
+      :'타이머가 끝났어! 다시 시작할 수 있어.';
+    els.countdownPlay.textContent=!run||run.status==='complete'?'타이머 시작'
+      :run.status==='running'?'일시정지':'계속';
+    els.countdownReset.disabled=!run||run.status==='complete';
+  }
+
   function drawRoutine() {
-    const active=data.mode==='routine';
+    const active=inTimer(),isRoutine=inRoutine();
     card.classList.toggle('routine-active',active);
-    runtime.hidden=!active;
+    els.timerPanel.hidden=!active;
+    runtime.hidden=!isRoutine;
+    els.countdownRuntime.hidden=!active||isRoutine;
     els.basic.classList.toggle('active',!active);
     els.routine.classList.toggle('active',active);
     els.basic.setAttribute('aria-pressed',String(!active));
     els.routine.setAttribute('aria-pressed',String(active));
-    $('focusOpen').disabled=active;
+    els.kindCountdown.classList.toggle('active',!isRoutine);
+    els.kindRoutine.classList.toggle('active',isRoutine);
+    els.kindCountdown.setAttribute('aria-pressed',String(!isRoutine));
+    els.kindRoutine.setAttribute('aria-pressed',String(isRoutine));
+    $('timerHeading').textContent=active?'타이머':'스톱워치';
+    // Both timer kinds share the same immersive fullscreen clock.
+    $('focusOpen').disabled=false;
     syncRootClass();
-    if (!active) return;
+    if(!active) { emitTimerChange();return; }
+    if(!isRoutine) { drawCountdown();emitTimerChange();return; }
     if (els.picker.options.length!==data.routines.length ||
       els.picker.value!==data.selectedId) drawPicker();
-    const chosen=selected();
-    const r=data.run && data.run.routineId===data.selectedId ? data.run : null;
+    const chosen=selected(),r=selectedRun();
     const steps=r?r.steps:chosen.steps;
     const index=r?r.index:0;
     const step=steps[index];
@@ -138,23 +201,54 @@
     els.delete.disabled=!!hasLiveRun();
     els.title.textContent=(r&&r.status==='complete')?'모든 단계 완료!':step.name;
     els.tag.textContent='단계 ' + (index+1) + ' / ' + steps.length +
-      (r&&r.status==='paused'?' · 일시정지':r&&r.status==='running'?' · 진행 중':r&&r.status==='complete'?' · 종료':' · 준비');
-    els.clock.textContent=r&&r.status==='complete'?'00:00:00':seconds(step.minutes*60000-(r?elapsedInStep():0));
-    els.progress.textContent=(r&&r.status==='complete'?'완료했어! 다시 시작할 수 있어.':chosen.name+' · 총 '+steps.reduce((a,x)=>a+x.minutes,0)+'분');
-    els.play.textContent=!r || r.status==='complete'?'루틴 시작':r.status==='running'?'일시정지':'계속';
+      (r&&r.status==='paused'?' · 일시정지':r&&r.status==='running'?' · 진행 중'
+        :r&&r.status==='complete'?' · 종료':' · 준비');
+    els.clock.textContent=r&&r.status==='complete'?'00:00:00':seconds(stepMs(step)-(r?elapsedInStep():0));
+    els.progress.textContent=r&&r.status==='complete'?'완료했어! 다시 시작할 수 있어.'
+      :chosen.name+' · 총 '+steps.reduce((a,x)=>a+x.minutes,0)+'분';
+    els.play.textContent=!r||r.status==='complete'?'루틴 시작'
+      :r.status==='running'?'일시정지':'계속';
     els.next.disabled=!hasLiveRun();
     els.stop.disabled=!hasLiveRun() && !(r&&r.status==='complete');
     els.steps.replaceChildren();
-    steps.forEach((s,i)=>{
+    steps.forEach((st,i)=>{
       const row=document.createElement('div');
       row.className='routine-step-line'+(i===index?' current':'')+(i<index?' finished':'');
       const label=document.createElement('span');
-      label.textContent=(i+1)+'. '+s.name+(s.type==='break'?' · 휴식':' · 공부');
+      label.textContent=(i+1)+'. '+st.name+(st.type==='break'?' · 휴식':' · 공부');
       const meta=document.createElement('small');
-      meta.textContent=s.minutes+'분'+(s.alarm?' · 🔔':' · 무음');
+      meta.textContent=st.minutes+'분'+(st.alarm?' · 🔔':' · 무음');
       row.append(label,meta);
       els.steps.append(row);
     });
+    emitTimerChange();
+  }
+
+  function emitTimerChange() {
+    document.dispatchEvent(new Event('focus:timerchange'));
+  }
+
+  function fullscreenView() {
+    if(!inTimer()) return null;
+    const r=selectedRun(),step=r?r.steps[r.index]
+      :data.timerVariant==='countdown'
+        ? {name:'일반 타이머',durationMs:data.countdownSeconds*1000}
+        :selected().steps[0];
+    const done=r?.status==='complete';
+    return {
+      clock:done?'00:00:00':seconds(stepMs(step)-(r?elapsedInStep():0)),
+      subject:done?'완료':step.name,
+      status:done?'완료':r?.status==='running'?'진행 중'
+        :r?.status==='paused'?'일시정지':'준비',
+      state:r?.status==='running'?'running':r?.status==='paused'?'paused':'idle',
+      primary:data.timerVariant==='routine'?
+        (!r||done?'루틴 시작':r.status==='running'?'일시정지':'계속')
+        :(!r||done?'타이머 시작':r.status==='running'?'일시정지':'계속'),
+      finish:data.timerVariant==='routine'?'종료':'초기화',
+      finishDisabled:!r||done,
+      primaryDisabled:false,
+      kind:data.timerVariant
+    };
   }
 
   function commitElapsed() {
