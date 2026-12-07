@@ -137,7 +137,8 @@
   }
 
   function enter() {
-    if (!overlay.hidden || closing || document.querySelector('dialog[open]')) return;
+    if (!overlay.hidden || closing || document.querySelector('dialog[open]') ||
+        document.querySelector('.timer-card.routine-active')) return;
     sync();
     pointerDrag = null;
     wheelDistance = 0;
