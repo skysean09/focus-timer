@@ -1,5 +1,5 @@
-/* focus. v0.2.18 — Alarm for stopwatch milestones and saved routine steps.
-   Audio is fail-closed: never use the system default speakers. */
+/* focus. v0.2.19 — switchable timer sounds through the device's ordinary audio output.
+   Uses Web Audio where available, with HTML audio fallback. */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -8,238 +8,168 @@
   const toggle = $('alarmToggle');
   const options = $('alarmOptions');
   const minutesSelect = $('alarmMinutes');
-  const outputButton = $('alarmOutput');
   const testButton = $('alarmTest');
   const status = $('alarmStatus');
-  if (!C || !app || !toggle || !options || !minutesSelect || !outputButton || !testButton || !status) return;
+  if (!C || !app || !toggle || !options || !minutesSelect || !testButton || !status) return;
 
-  const KEY = 'focus.alarm.preference.v1';
-  const MILESTONE_KEY = 'focus.alarm.milestone.v1';
-  const allowedMinutes = new Set([5,10,15,20,25,30,45,60,90,120]);
-  const earphones = /(headphones?|headsets?|earbuds?|earphones?|airpods?|earpods?|galaxy[\s-]*buds?|\bbuds?(?:\d|\s|\+|$)|버즈|이어폰|헤드폰|헤드셋|인이어|\b(?:wh|wf)-[a-z\d]+)/i;
-  const speakers = /(speakers?|스피커|built-in|내장\s*출력)/i;
-  const media = navigator.mediaDevices;
-  const sound = document.createElement('audio');
-  sound.volume = .26;
-  sound.preload = 'auto';
-  sound.setAttribute('aria-hidden','true');
-  const canRoute = !!(media && typeof media.selectAudioOutput === 'function' &&
-    typeof media.enumerateDevices === 'function' && typeof sound.setSinkId === 'function' &&
-    window.isSecureContext !== false);
-  let output = null;
-  let prefs = { enabled: false, minutes: 25 };
-  let lastSessionId = null;
-  let lastBucket = 0;
-  let lastTickAt = Date.now();
-  let busy = false;
+  const KEY='focus.alarm.preference.v1';
+  const MILESTONE_KEY='focus.alarm.milestone.v1';
+  const allowedMinutes=new Set([5,10,15,20,25,30,45,60,90,120]);
+  let prefs={enabled:false,minutes:25};
+  let context=null;
+  let lastSessionId=null;
+  let lastBucket=0;
+  let lastTickAt=Date.now();
 
+  const AudioContextCtor=window.AudioContext || window.webkitAudioContext;
+  // Used when Web Audio is not supported.
+  const fallback=document.createElement('audio');
+  fallback.preload='auto';
+  fallback.volume=.48;
+
+  function makeWav() {
+    const rate=16000,count=11520;
+    const bytes=new Uint8Array(44+count*2);
+    const v=new DataView(bytes.buffer);
+    const put=(p,s)=>{for(let i=0;i<s.length;i++)v.setUint8(p+i,s.charCodeAt(i));};
+    put(0,'RIFF');v.setUint32(4,36+count*2,true);put(8,'WAVE');
+    put(12,'fmt ');v.setUint32(16,16,true);
+    v.setUint16(20,1,true);v.setUint16(22,1,true);
+    v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);
+    v.setUint16(32,2,true);v.setUint16(34,16,true);
+    put(36,'data');v.setUint32(40,count*2,true);
+    for(let i=0;i<count;i++){
+      const t=i/rate;
+      const part=t<.29?t:t-.36;
+      const on=t<.29||(t>=.36&&t<.65);
+      const envelope=on?Math.min(1,part/.022,Math.max(0,(.29-part)/.05)):0;
+      const hz=t<.29?660:880;
+      v.setInt16(44+i*2,Math.round(Math.sin(2*Math.PI*hz*t)*envelope*11000),true);
+    }
+    let binary='';
+    for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);
+    return 'data:audio/wav;base64,'+window.btoa(binary);
+  }
+
+  fallback.src=makeWav();
   function getSaved(key) {
-    try { return JSON.parse(window.localStorage.getItem(key)); }
-    catch (_) { return null; }
+    try {return JSON.parse(localStorage.getItem(key));}
+    catch (_) {return null;}
   }
-  function putSaved(key, data) {
-    try { window.localStorage.setItem(key, JSON.stringify(data)); }
-    catch (_) { /* Preferences are best-effort and never affect study records. */ }
+  function save(key,obj){
+    try {localStorage.setItem(key,JSON.stringify(obj));}
+    catch (_) {}
   }
-  function validEarphones(label) {
-    return typeof label === 'string' && earphones.test(label) && !speakers.test(label);
+  function render(){
+    toggle.checked=prefs.enabled;
+    options.hidden=!prefs.enabled;
+    minutesSelect.value=String(prefs.minutes);
+    testButton.disabled=!prefs.enabled;
+    status.textContent=prefs.enabled?
+      '알람 켜짐 · 휴대폰/노트북의 현재 소리 출력으로 재생돼.':'알람 꺼짐';
   }
-
-  function wavBeep() {
-    const sampleRate = 16000;
-    const count = 10000;
-    const bytes = new Uint8Array(44 + count*2);
-    const view = new DataView(bytes.buffer);
-    const write = (offset, text) => {
-      for (let i=0; i<text.length; i++) view.setUint8(offset+i,text.charCodeAt(i));
-    };
-    write(0,'RIFF');view.setUint32(4,36+count*2,true);
-    write(8,'WAVE');write(12,'fmt ');view.setUint32(16,16,true);
-    view.setUint16(20,1,true);view.setUint16(22,1,true);
-    view.setUint32(24,sampleRate,true);view.setUint32(28,sampleRate*2,true);
-    view.setUint16(32,2,true);view.setUint16(34,16,true);
-    write(36,'data');view.setUint32(40,count*2,true);
-    for (let i=0;i<count;i++) {
-      const time=i/sampleRate;
-      const phase=time<.27 ? 660 : 880;
-      const envelope = Math.min(1,time/.022,Math.max(0,(.62-time)/.075));
-      const gap = time>.25&&time<.31 ? 0 : 1;
-      const sample=Math.sin(2*Math.PI*phase*time)*envelope*gap*.42;
-      view.setInt16(44+i*2,Math.round(sample*32767),true);
-    }
-    let data='';
-    for(let i=0;i<bytes.length;i++) data+=String.fromCharCode(bytes[i]);
-    return 'data:audio/wav;base64,' + window.btoa(data);
-  }
-  sound.src = wavBeep();
-
-  function render() {
-    toggle.checked = prefs.enabled;
-    options.hidden = !prefs.enabled;
-    minutesSelect.value = String(prefs.minutes);
-    outputButton.disabled = !prefs.enabled || !canRoute;
-    testButton.disabled = !prefs.enabled || !output || !canRoute;
-    if (!prefs.enabled) status.textContent = '알람 꺼짐';
-    else if (!canRoute) status.textContent = '이 브라우저는 이어폰 출력 지정이 안 돼서 소리가 울리지 않아.';
-    else if (!output) status.textContent = '소리 재생 전 이어폰/버즈 출력을 직접 선택해야 해.';
-    else status.textContent = '선택된 출력: ' + output.label + ' · 연결 상태를 다시 확인한 뒤 울려.';
-    outputButton.textContent = output ? '이어폰 출력 변경' : '이어폰 출력 선택';
-  }
-
-  function forgetOutput() {
-    output = null;
-    sound.pause();
-    try { sound.currentTime = 0; } catch (_) {}
-    render();
-  }
-
-  async function verifyOutput() {
-    if (!canRoute || !output) return false;
+  async function ensureAudio() {
+    if (!AudioContextCtor) return null;
     try {
-      const devices=await media.enumerateDevices();
-      const match=devices.find(d=>d.kind==='audiooutput' && d.deviceId===output.id);
-      if (!match || !validEarphones(match.label)) {
-        forgetOutput();
-        return false;
-      }
-      await sound.setSinkId(output.id);
-      return sound.sinkId===output.id;
-    } catch (_) {
-      forgetOutput();
-      return false;
+      if (!context || context.state==='closed') context=new AudioContextCtor();
+      if (context.state!=='running') await context.resume();
+      return context.state==='running'?context:null;
+    } catch (_) {return null;}
+  }
+  function chime(ctx) {
+    const at=ctx.currentTime+.012;
+    for(const [offset,hz] of [[0,660],[.32,880]]) {
+      const osc=ctx.createOscillator();
+      const gain=ctx.createGain();
+      const start=at+offset;
+      osc.type='sine';
+      osc.frequency.setValueAtTime(hz,start);
+      gain.gain.setValueAtTime(.0001,start);
+      gain.gain.exponentialRampToValueAtTime(.24,start+.024);
+      gain.gain.exponentialRampToValueAtTime(.0001,start+.265);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start+.29);
+      osc.onended=()=>{osc.disconnect();gain.disconnect();};
     }
   }
-
   async function playSafeSound() {
-    if (!prefs.enabled || busy) return false;
-    busy=true;
+    if (!prefs.enabled) return false;
     try {
-      if (!(await verifyOutput()) || !prefs.enabled || document.hidden) return false;
-      sound.pause();
-      sound.currentTime=0;
-      await sound.play();
+      const ctx=await ensureAudio();
+      if (!prefs.enabled) return false;
+      if (ctx) {chime(ctx);return true;}
+      fallback.pause();
+      fallback.currentTime=0;
+      await fallback.play();
       return true;
-    } catch (_) {
-      return false;
-    } finally {
-      busy=false;
-    }
+    } catch (_) {return false;}
   }
-
-  async function notifyRoutine(label, stepAlarm) {
+  async function notifyRoutine(label,stepAlarm){
     if (!stepAlarm || !prefs.enabled) return;
-    const played = await playSafeSound();
-    if (!played) {
-      // Keep the immersive timer completely uninterrupted between routine steps.
-      const overlay=document.getElementById('focusOverlay');
-      if (overlay && !overlay.hidden) {
-        status.textContent=label + ' 완료 · 이어폰 출력 미확인으로 소리 생략';
-      } else {
-        app.toast(label + ' 완료 · 이어폰 출력을 확인할 수 없어 소리는 생략했어.');
-      }
+    if (!(await playSafeSound())) {
+      status.textContent='알람 소리가 브라우저에서 차단됐어. 소리 테스트를 눌러 확인해줘.';
+      // Do not interrupt the immersive clock or auto-advance with a toast.
+      if ($('focusOverlay')?.hidden) app.toast(label+' 완료 · 알람 소리 재생이 차단됐어.');
     }
   }
-
-  outputButton.addEventListener('click', async () => {
-    if (!canRoute || !prefs.enabled || busy) return;
-    busy=true;
-    try {
-      // selectAudioOutput requires a user gesture; do not insert other awaits before it.
-      const device = await media.selectAudioOutput();
-      if (!device || device.kind!=='audiooutput' || !device.deviceId ||
-          !validEarphones(device.label)) {
-        forgetOutput();
-        status.textContent = '이어폰/버즈로 확인되는 출력 장치만 선택할 수 있어.';
-        return;
-      }
-      await sound.setSinkId(device.deviceId);
-      if (sound.sinkId !== device.deviceId) {
-        forgetOutput();
-        return;
-      }
-      output={id:device.deviceId,label:device.label};
-      render();
-    } catch (_) {
-      forgetOutput();
-      status.textContent='출력 선택이 취소됐거나 브라우저에서 허용하지 않았어.';
-    } finally {
-      busy=false;
-    }
-  });
-  testButton.addEventListener('click', async () => {
-    if (!(await playSafeSound())) app.toast('이어폰 출력을 확인할 수 없어 테스트 소리를 재생하지 않았어.');
-  });
-
-  toggle.addEventListener('change', () => {
+  toggle.addEventListener('change',()=>{
     prefs.enabled=toggle.checked;
-    if (!prefs.enabled) forgetOutput();
-    putSaved(KEY,prefs);
+    if (!prefs.enabled) fallback.pause();
+    else {
+      // Start/resume within this user gesture to unlock mobile browser audio.
+      ensureAudio();
+    }
+    save(KEY,prefs);
     render();
     resetMilestone();
   });
-  minutesSelect.addEventListener('change', () => {
+  minutesSelect.addEventListener('change',()=>{
     const minutes=Number(minutesSelect.value);
-    if (!allowedMinutes.has(minutes)) return;
+    if (!allowedMinutes.has(minutes))return;
     prefs.minutes=minutes;
-    putSaved(KEY,prefs);
+    save(KEY,prefs);
     resetMilestone();
   });
-
-  function resetMilestone() {
+  testButton.addEventListener('click',async()=>{
+    if (!(await playSafeSound())) {
+      status.textContent='알람 소리가 차단됐어. 기기 볼륨과 브라우저 재생 권한을 확인해줘.';
+    }
+  });
+  function resetMilestone(){
     const state=app.getState();
-    const id=state.draftSession && state.draftSession.id;
-    lastSessionId=id || null;
-    lastBucket=id ? Math.floor(C.currentElapsed(state)/(prefs.minutes*60000)) : 0;
-    putSaved(MILESTONE_KEY,{id:lastSessionId,bucket:lastBucket,minutes:prefs.minutes});
+    const id=state.draftSession?.id;
+    lastSessionId=id||null;
+    lastBucket=id?Math.floor(C.currentElapsed(state)/(prefs.minutes*60000)):0;
+    save(MILESTONE_KEY,{id:lastSessionId,bucket:lastBucket,minutes:prefs.minutes});
     lastTickAt=Date.now();
   }
-
-  function checkMilestone() {
+  function checkMilestone(){
     const now=Date.now();
-    const state=app.getState();
-    const session=state.draftSession;
-    const id=session && session.id;
-    if (!id) {
-      lastSessionId=null;
-      lastBucket=0;
-      lastTickAt=now;
-      return;
-    }
-    const bucket=Math.floor(C.currentElapsed(state)/(prefs.minutes*60000));
+    const session=app.getState().draftSession;
+    const id=session?.id;
+    if (!id) {lastSessionId=null;lastBucket=0;lastTickAt=now;return;}
+    const bucket=Math.floor(C.currentElapsed(app.getState())/(prefs.minutes*60000));
     if (id!==lastSessionId) {
-      const saved=getSaved(MILESTONE_KEY);
+      const prev=getSaved(MILESTONE_KEY);
       lastSessionId=id;
-      lastBucket=(saved && saved.id===id && saved.minutes===prefs.minutes)
-        ? saved.bucket : bucket;
+      lastBucket=prev?.id===id&&prev.minutes===prefs.minutes?prev.bucket:bucket;
     }
     if (bucket>lastBucket) {
       const onTime=now-lastTickAt<12000;
       lastBucket=bucket;
-      putSaved(MILESTONE_KEY,{id,bucket,minutes:prefs.minutes});
-      // Never play a delayed sound on return from sleep/background.
+      save(MILESTONE_KEY,{id,bucket,minutes:prefs.minutes});
       if (prefs.enabled && session.status==='RUNNING' && !document.hidden && onTime) {
-        app.toast('순공 ' + (bucket*prefs.minutes) + '분 달성');
-        playSafeSound().then(played => {
-          if (!played) status.textContent='순공 알람 · 이어폰 출력 미확인으로 소리는 생략했어.';
+        app.toast('순공 '+bucket*prefs.minutes+'분 달성');
+        playSafeSound().then(played=>{
+          if (!played)status.textContent='알람이 차단됐어. 소리 테스트를 눌러줘.';
         });
       }
     }
     lastTickAt=now;
   }
-
-  if (media && typeof media.addEventListener==='function') {
-    media.addEventListener('devicechange', () => {
-      // Disconnects can re-route output; stop playback immediately and demand re-selection.
-      if (output) {
-        forgetOutput();
-        if (prefs.enabled) status.textContent='오디오 장치가 변경됐어. 이어폰 출력을 다시 선택해줘.';
-      }
-    });
-  }
-  window.addEventListener('pagehide', () => sound.pause());
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) sound.pause();
-  });
+  window.addEventListener('pagehide',()=>fallback.pause());
   const stored=getSaved(KEY);
   if (stored) {
     prefs.enabled=stored.enabled===true;
@@ -248,5 +178,9 @@
   render();
   resetMilestone();
   window.setInterval(checkMilestone,1000);
-  window.FocusAlarm={notifyRoutine,isEnabled:()=>prefs.enabled,playSafeSound};
+  window.FocusAlarm={
+    notifyRoutine,
+    isEnabled:()=>prefs.enabled,
+    playSafeSound
+  };
 })();
