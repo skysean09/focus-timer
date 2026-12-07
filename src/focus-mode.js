@@ -1,4 +1,4 @@
-/* focus. v0.2.8 — tap-to-reveal fullscreen controls and pull-down dismiss.
+/* focus. v0.2.18 — shared minimalist fullscreen for stopwatch/countdown/routine.
    The existing M01 timer and localStorage remain the single source of truth. */
 (() => {
   'use strict';
@@ -71,6 +71,20 @@
   const dismissThreshold = () => Math.min(170, Math.max(105, window.innerHeight * 0.17));
 
   function sync() {
+    const timerView=window.FocusRoutines?.fullscreenView();
+    if (timerView) {
+      clock.textContent=timerView.clock;
+      clock.setAttribute('aria-label','남은 시간 '+timerView.clock);
+      clock.classList.toggle('long-duration',timerView.clock.length>8);
+      subject.textContent=timerView.subject;
+      stateText.textContent=timerView.status;
+      overlay.dataset.state=timerView.state;
+      primary.textContent=timerView.primary;
+      primary.disabled=timerView.primaryDisabled;
+      finish.textContent=timerView.finish;
+      finish.disabled=timerView.finishDisabled;
+      return;
+    }
     const value = original.clock.textContent.trim() || '00:00:00';
     clock.textContent = value;
     clock.setAttribute('aria-label', original.clock.getAttribute('aria-label') || '경과 시간');
@@ -137,8 +151,7 @@
   }
 
   function enter() {
-    if (!overlay.hidden || closing || document.querySelector('dialog[open]') ||
-        document.querySelector('.timer-card.routine-active')) return;
+    if (!overlay.hidden || closing || document.querySelector('dialog[open]')) return;
     sync();
     pointerDrag = null;
     wheelDistance = 0;
@@ -165,14 +178,21 @@
 
   openBtn.addEventListener('click', enter);
   primary.addEventListener('click', () => {
-    if (original.primary.disabled || closing) return;
-    original.primary.click();
+    if (closing || primary.disabled) return;
+    if (window.FocusRoutines?.fullscreenView()) window.FocusRoutines.primaryClick();
+    else {
+      if (original.primary.disabled) return;
+      original.primary.click();
+    }
     sync();
   });
   finish.addEventListener('click', () => {
-    if (original.finish.disabled || closing) return;
+    if (closing || finish.disabled) return;
+    const isTimer=!!window.FocusRoutines?.fullscreenView();
+    if (!isTimer && original.finish.disabled) return;
     dismiss();
-    original.finish.click();
+    if (isTimer) window.FocusRoutines.finishClick();
+    else original.finish.click();
   });
 
   // A tap anywhere reveals the instruction again, even on the timer controls.
@@ -279,5 +299,6 @@
     });
   }
   document.addEventListener('focus:statechange', sync);
+  document.addEventListener('focus:timerchange', sync);
   sync();
 })();
