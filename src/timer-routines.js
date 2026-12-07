@@ -1,4 +1,4 @@
-/* focus. v0.2.18 — stopwatch, countdown timer and saved exam routines.
+/* focus. v0.2.19 — stopwatch, countdown timer and saved exam routines.
    Separately saved from stopwatch records; no automatic fabricated study history. */
 (() => {
   'use strict';
@@ -16,7 +16,7 @@
   const els = {
     basic:$('timerModeBasic'),routine:$('timerModeRoutine'),
     timerPanel:$('timerPanel'),countdownRuntime:$('countdownRuntime'),
-    kindCountdown:$('timerKindCountdown'),kindRoutine:$('timerKindRoutine'),
+    kindSelect:$('timerKindSelect'),
     hours:$('countdownHours'),minutes:$('countdownMinutes'),seconds:$('countdownSeconds'),
     countdownClock:$('countdownClock'),countdownStatus:$('countdownStatus'),
     countdownPlay:$('countdownStartPause'),countdownReset:$('countdownReset'),
@@ -179,10 +179,8 @@
     els.routine.classList.toggle('active',active);
     els.basic.setAttribute('aria-pressed',String(!active));
     els.routine.setAttribute('aria-pressed',String(active));
-    els.kindCountdown.classList.toggle('active',!isRoutine);
-    els.kindRoutine.classList.toggle('active',isRoutine);
-    els.kindCountdown.setAttribute('aria-pressed',String(!isRoutine));
-    els.kindRoutine.setAttribute('aria-pressed',String(isRoutine));
+    els.kindSelect.value=data.timerVariant;
+    els.kindSelect.disabled=!!hasLiveRun();
     $('timerHeading').textContent=active?'타이머':'스톱워치';
     // Both timer kinds share the same immersive fullscreen clock.
     $('focusOpen').disabled=false;
@@ -444,8 +442,13 @@
 
   els.basic.addEventListener('click',()=>setMode('stopwatch'));
   els.routine.addEventListener('click',()=>setMode('timer'));
-  els.kindCountdown.addEventListener('click',()=>setTimerVariant('countdown'));
-  els.kindRoutine.addEventListener('click',()=>setTimerVariant('routine'));
+  els.kindSelect.addEventListener('change',()=>{
+    if (hasLiveRun()) {
+      els.kindSelect.value=data.timerVariant;
+      return;
+    }
+    setTimerVariant(els.kindSelect.value);
+  });
   [els.hours,els.minutes,els.seconds].forEach(field=>field.addEventListener('change',()=>{
     if (hasLiveRun()) return;
     const time=configuredSeconds();
