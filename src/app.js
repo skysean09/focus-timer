@@ -409,7 +409,18 @@
       const endTime = new Intl.DateTimeFormat('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false }).format(completed);
       const suffix = entry.legacyEstimatedRange ? ' · 이전 기록(시간대 추정)' : '';
       info.append(makeTextElement('strong', '', name), makeTextElement('span', '', `${date}  ${time}–${endTime}${suffix}`));
-      row.append(icon, info, makeTextElement('span', 'recent-duration', C.formatHoursMinutes(C.durationOfSegments(entry.activeSegments))));
+      const duration = C.formatHoursMinutes(C.durationOfSegments(entry.activeSegments));
+      const deleteButton = makeTextElement('button', 'recent-delete', '삭제');
+      deleteButton.type = 'button';
+      deleteButton.disabled = readOnly || fatalStorageProblem || !isOwner();
+      deleteButton.setAttribute('aria-label', `${name} ${date} ${duration} 학습 기록 삭제`);
+      deleteButton.addEventListener('click', () => openConfirm({
+        title: '이 학습 기록을 삭제할까?',
+        description: `${name} · ${date} · ${duration} 기록을 삭제해. 삭제하면 통계에서도 제외되고 되돌릴 수 없어.`,
+        actionLabel: '기록 삭제',
+        onAccept: () => commitAction('DELETE_RECORD', { id: entry.id })
+      }));
+      row.append(icon, info, makeTextElement('span', 'recent-duration', duration), deleteButton);
       ui.recentList.appendChild(row);
     }
   }
