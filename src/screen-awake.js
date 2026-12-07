@@ -1,4 +1,4 @@
-/* focus. v0.2.15 — Screen Wake Lock for active study sessions/fullscreen clock.
+/* focus. v0.2.17 — Screen Wake Lock for active study sessions/fullscreen clock.
    Screen Wake Lock is best-effort and may be unavailable or revoked by the OS. */
 (() => {
   'use strict';
@@ -15,7 +15,8 @@
   function isNeeded() {
     return !document.hidden &&
       (statusPill.classList.contains('running') ||
-       document.documentElement.classList.contains('focus-mode-active'));
+       document.documentElement.classList.contains('focus-mode-active') ||
+       document.documentElement.classList.contains('routine-mode-running'));
   }
 
   function releaseLock() {
