@@ -936,3 +936,23 @@ html.rgb-glass-mode .rgb-glow {
   .routine-clock {font-size:clamp(38px,11vw,64px);}
   .alarm-panel {padding:13px;}
 }
+
+/* Compact routine editor rows wrap cleanly on narrow phone screens. */
+@media (max-width:700px) {
+  .routine-edit-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 9px;
+    border: 1px solid rgba(255,255,255,.075);
+    border-radius: 11px;
+    background: rgba(10,13,22,.28);
+  }
+  .routine-edit-row > select {flex: 0 0 73px;width:73px;}
+  .routine-edit-row > input[type="text"] {flex: 1 1 116px;width:auto;min-width:98px;}
+  .routine-edit-row > input[type="number"] {flex: 0 0 68px;width:68px;}
+  .routine-edit-row > .routine-alarm-check {
+    flex:1 1 auto;grid-column:auto;grid-row:auto;justify-self:auto;
+  }
+  .routine-edit-row > button {flex:0 0 34px;}
+}
