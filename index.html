@@ -18,7 +18,7 @@
       }
     } catch (_) {}
   </script>
-  <link rel="stylesheet" href="styles.css?v=0.2.14" />
+  <link rel="stylesheet" href="styles.css?v=0.2.16" />
 </head>
 <body>
 <div class="rgb-ambient" aria-hidden="true">
@@ -47,7 +47,7 @@
     <div class="header-inner">
       <a class="wordmark" href="#timer" aria-label="focus. 타이머">focus.</a>
       <div class="header-right">
-        <span class="version-mini">BETA v0.2.15</span>
+        <span class="version-mini">BETA v0.2.16</span>
         <button id="focusOpen" class="focus-open" type="button" aria-label="시계 전체화면 열기" title="시계 전체화면 (F)"><svg class="icon"><use href="#i-expand" /></svg><span>전체화면</span></button>
         <button id="settingsOpen" class="settings-open" type="button"><svg class="icon"><use href="#i-settings" /></svg><span>설정</span></button>
       </div>
@@ -90,6 +90,33 @@
             <button class="button button-finish" id="finishAction" type="button" disabled><svg class="icon"><use href="#i-check" /></svg>종료 · 저장</button>
           </div>
           <div class="timer-toolbar"><button id="resetAction" class="reset-btn" type="button" disabled><svg class="icon"><use href="#i-close" /></svg>현재 세션 초기화</button><span id="sessionHint">아직 시작하지 않았어.</span></div>
+
+          <div class="alarm-panel" id="alarmPanel">
+            <div class="alarm-top">
+              <div class="alarm-title"><strong>타이머 알람</strong><span>순공 시간이 되면 알려줘</span></div>
+              <label class="glass-switch alarm-switch" for="alarmToggle">
+                <input type="checkbox" id="alarmToggle" role="switch" aria-label="타이머 알람 켜기 또는 끄기" aria-controls="alarmOptions" />
+                <span class="glass-switch-track" aria-hidden="true"></span>
+              </label>
+            </div>
+            <div class="alarm-options" id="alarmOptions" hidden>
+              <div class="alarm-controls">
+                <label class="alarm-minutes-label" for="alarmMinutes">알람 시간
+                  <select id="alarmMinutes">
+                    <option value="5">5분</option><option value="10">10분</option>
+                    <option value="15">15분</option><option value="20">20분</option>
+                    <option value="25" selected>25분</option><option value="30">30분</option>
+                    <option value="45">45분</option><option value="60">60분</option>
+                    <option value="90">90분</option><option value="120">120분</option>
+                  </select>
+                </label>
+                <button id="alarmOutput" class="alarm-output-btn" type="button">이어폰 출력 선택</button>
+                <button id="alarmTest" class="alarm-test-btn" type="button" disabled>소리 테스트</button>
+              </div>
+              <p id="alarmStatus" class="alarm-status" role="status" aria-live="polite">이어폰 출력을 선택하면 소리가 울려.</p>
+              <p class="alarm-warning">이어폰 출력이 확인되지 않으면 소리는 울리지 않고 화면으로만 알려줘. 기기 연결 상태는 브라우저마다 다르게 감지될 수 있어.</p>
+            </div>
+          </div>
 
           <div class="subjects-section">
             <div class="divider"></div>
@@ -164,7 +191,7 @@
       <a class="nav-item" href="#insights"><svg class="icon"><use href="#i-graph" /></svg>통계</a>
       <button class="nav-item" id="bottomSettings" type="button"><svg class="icon"><use href="#i-settings" /></svg>설정</button>
     </nav>
-    <footer class="page-footer"><span>focus. · v0.2.15 / M02</span><span>네 공부 기록은 이 브라우저에만 저장돼.</span></footer>
+    <footer class="page-footer"><span>focus. · v0.2.16 / M02</span><span>네 공부 기록은 이 브라우저에만 저장돼.</span></footer>
   </div>
 </div>
 
@@ -209,7 +236,7 @@
     </div>
     <div class="settings-block"><div class="setting-header"><h3>집중 목표</h3><p>하루 기본 목표 5시간 · 변경 기능은 M03에서 제공해.</p></div><div class="setting-info"><span class="status-dot blue"></span>오늘의 진행바는 5시간 기준으로 계산돼.</div></div>
     <div class="settings-block"><div class="setting-header"><h3>데이터와 개인정보</h3><p>로그인이나 서버 없이 현재 브라우저에서만 작동해.</p></div><div class="privacy-warning"><svg class="icon"><use href="#i-info" /></svg><span>브라우저 데이터를 지우거나 시크릿 모드에서 사용하면 기록이 사라질 수 있어. 다른 기기와 동기화되지 않아.</span></div></div>
-    <div class="settings-foot"><span>focus. v0.2.15 · M02</span><button id="settingsDone" type="button" class="button button-primary">완료</button></div>
+    <div class="settings-foot"><span>focus. v0.2.16 · M02</span><button id="settingsDone" type="button" class="button button-primary">완료</button></div>
   </div>
 </dialog>
 
@@ -242,5 +269,6 @@
 <script src="src/focus-mode.js?v=0.2.8" defer></script>
 <script src="src/screen-awake.js?v=0.2.15" defer></script>
 <script src="src/glass-mode.js?v=0.2.13" defer></script>
+<script src="src/timer-alarm.js?v=0.2.16" defer></script>
 </body>
 </html>
