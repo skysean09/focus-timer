@@ -700,96 +700,143 @@ html.rgb-glass-mode .focus-clock {
 }
 
 
-/* v0.2.10 — 12-second RGB glass breathing loop: purple → pink → cyan.
-   Only the active glass mode paints or animates the ambient lights. */
+
+/* v0.2.11 — Brand-color RGB glass: four overlapping, borderless soft-light blooms.
+   Default/dark mode renders NONE of these elements or their animations. */
 .rgb-ambient {
   display: none;
   position: fixed;
   inset: 0;
   z-index: 0;
-  pointer-events: none;
   overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
   contain: layout style paint;
 }
-html.rgb-glass-mode .rgb-ambient {display: block;}
 .rgb-glow {
   position: absolute;
-  width: min(76vw, 1050px);
-  height: min(77vh, 780px);
+  width: clamp(460px, 77vw, 1050px);
+  height: clamp(460px, 80vh, 1000px);
   border-radius: 50%;
-  pointer-events: none;
   opacity: 0;
+  pointer-events: none;
   transform-origin: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  mix-blend-mode: screen;
+  filter: blur(21px);
+  animation: none;
+}
+/* Stagger peaks, but all four colors glow at once throughout the 12s cycle. */
+html.rgb-glass-mode .rgb-ambient { display: block; }
+html.rgb-glass-mode .rgb-glow {
   will-change: opacity, transform;
-  animation: rgbGlassBreathe 12s ease-in-out infinite both;
+  animation: rgbGlassSoftPulse 12s ease-in-out infinite both;
 }
-.rgb-glow--purple {
-  left: -23%;
-  top: -27%;
-  background: radial-gradient(ellipse at center,
-    rgba(125,73,230,.76) 0%, rgba(105,72,231,.46) 31%,
-    rgba(91,67,197,.18) 58%, transparent 80%);
-  animation-delay: -3s;
+.rgb-glow--blue {
+  left: -25%; top: -33%;
+  background-image: radial-gradient(ellipse at center,
+    rgba(77,113,255,.44) 0%,
+    rgba(77,113,255,.34) 19%,
+    rgba(77,113,255,.23) 37%,
+    rgba(77,113,255,.12) 55%,
+    rgba(77,113,255,.045) 72%,
+    rgba(77,113,255,.012) 88%,
+    rgba(77,113,255,0) 100%);
+  animation-delay: -1s;
 }
-.rgb-glow--pink {
-  right: -24%;
-  top: -15%;
-  background: radial-gradient(ellipse at center,
-    rgba(224,63,171,.70) 0%, rgba(229,61,143,.40) 34%,
-    rgba(196,38,102,.15) 60%, transparent 80%);
-  animation-delay: -11s;
+.rgb-glow--green {
+  right: -27%; bottom: -36%;
+  background-image: radial-gradient(ellipse at center,
+    rgba(88,196,87,.39) 0%,
+    rgba(88,196,87,.30) 18%,
+    rgba(88,196,87,.19) 38%,
+    rgba(88,196,87,.095) 57%,
+    rgba(88,196,87,.035) 75%,
+    rgba(88,196,87,.008) 90%,
+    rgba(88,196,87,0) 100%);
+  animation-delay: -4.2s;
 }
-.rgb-glow--cyan {
-  right: -15%;
-  bottom: -35%;
-  background: radial-gradient(ellipse at center,
-    rgba(28,174,232,.67) 0%, rgba(20,126,234,.37) 37%,
-    rgba(34,168,162,.13) 60%, transparent 82%);
-  animation-delay: -7s;
+.rgb-glow--yellow {
+  left: -27%; bottom: -38%;
+  background-image: radial-gradient(ellipse at center,
+    rgba(255,193,7,.32) 0%,
+    rgba(255,193,7,.24) 17%,
+    rgba(255,193,7,.16) 36%,
+    rgba(255,193,7,.085) 56%,
+    rgba(255,193,7,.027) 74%,
+    rgba(255,193,7,.007) 89%,
+    rgba(255,193,7,0) 100%);
+  animation-delay: -7.1s;
 }
-@keyframes rgbGlassBreathe {
-  0%,100% {opacity: .03;transform: scale(.70) translate3d(0,0,0);}
-  18% {opacity: .58;transform: scale(.92) translate3d(1%,-1%,0);}
-  28% {opacity: .90;transform: scale(1.08) translate3d(1%,0,0);}
-  42% {opacity: .47;transform: scale(1.24) translate3d(-1%,1%,0);}
-  60% {opacity: .04;transform: scale(1.41) translate3d(0,2%,0);}
-  83% {opacity: .025;transform: scale(.90) translate3d(0,0,0);}
+.rgb-glow--red {
+  right: -24%; top: -35%;
+  background-image: radial-gradient(ellipse at center,
+    rgba(224,28,72,.42) 0%,
+    rgba(224,28,72,.32) 20%,
+    rgba(224,28,72,.20) 39%,
+    rgba(224,28,72,.105) 57%,
+    rgba(224,28,72,.038) 74%,
+    rgba(224,28,72,.009) 90%,
+    rgba(224,28,72,0) 100%);
+  animation-delay: -9.6s;
 }
-/* Replace the previous barely-moving blanket light with separate overlapping blooms. */
+@keyframes rgbGlassSoftPulse {
+  0%, 100% { opacity: .19; transform: translate3d(0,0,0) scale(.84); }
+  17% { opacity: .40; transform: translate3d(1%,-1%,0) scale(.94); }
+  36% { opacity: .72; transform: translate3d(0,1%,0) scale(1.10); }
+  56% { opacity: .47; transform: translate3d(-1%,2%,0) scale(1.22); }
+  78% { opacity: .23; transform: translate3d(0,0,0) scale(.98); }
+}
+/* Remove static purple/pink blanket halos from earlier iterations. */
 html.rgb-glass-mode body::before,
 html.rgb-glass-mode .focus-overlay::before {
   animation: none;
-  opacity: .20;
+  opacity: 0;
 }
+/* Soften previous bright card rim lines: light should diffuse, not form outlines. */
+html.rgb-glass-mode .card {
+  border: 1px solid rgba(187,204,248,.12);
+  background:
+    radial-gradient(ellipse at 14% 9%,rgba(77,113,255,.065),transparent 72%),
+    linear-gradient(145deg,rgba(39,44,60,.56),rgba(14,17,28,.69) 78%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.055),0 18px 44px rgba(0,0,0,.20);
+}
+/* The fullscreen sheet gets its own light layer; its text remains above the glow. */
 html.rgb-glass-mode .focus-overlay > .rgb-ambient {
   position: absolute;
   inset: 0;
   z-index: 0;
 }
 html.rgb-glass-mode .focus-overlay .rgb-glow {
-  width: min(85vw,1150px);
-  height: min(80vh,900px);
+  width: clamp(520px, 85vw, 1150px);
+  height: clamp(520px, 86vh, 1000px);
 }
-html.rgb-glass-mode .focus-overlay .rgb-glow--purple {left:-19%;top:-29%;}
-html.rgb-glass-mode .focus-overlay .rgb-glow--pink {right:-20%;top:-20%;}
-html.rgb-glass-mode .focus-overlay .rgb-glow--cyan {right:-15%;bottom:-38%;}
-
-@media(max-width:700px) {
+html.rgb-glass-mode .focus-overlay .rgb-glow--blue { left: -25%; top: -35%; }
+html.rgb-glass-mode .focus-overlay .rgb-glow--green { right: -24%; bottom: -39%; }
+html.rgb-glass-mode .focus-overlay .rgb-glow--yellow { left: -26%; bottom: -40%; }
+html.rgb-glass-mode .focus-overlay .rgb-glow--red { right: -25%; top: -35%; }
+/* Do not run two sets of glows simultaneously when the timer goes fullscreen. */
+html.rgb-glass-mode.focus-mode-active body > .rgb-ambient { display: none; }
+/* Ensure the fullscreen sheet stays truly hidden when not active. */
+.focus-overlay[hidden] { display: none !important; }
+@media (max-width:700px) {
   html.rgb-glass-mode .rgb-glow {
-    /* Keep motion on phones; avoid expensive CSS blur filters. */
-    width: 93vmax;
-    height: 88vmax;
+    width: 94vmax;
+    height: 94vmax;
+    filter: blur(14px);
   }
-  html.rgb-glass-mode .rgb-glow--purple {left:-52%;top:-10%;}
-  html.rgb-glass-mode .rgb-glow--pink {right:-53%;top:9%;}
-  html.rgb-glass-mode .rgb-glow--cyan {right:-38%;bottom:-28%;}
-  html.rgb-glass-mode .focus-overlay .rgb-glow {width:95vmax;height:91vmax;}
+  html.rgb-glass-mode .rgb-glow--blue { left: -53%; top: -16%; }
+  html.rgb-glass-mode .rgb-glow--green { right: -47%; bottom: -26%; }
+  html.rgb-glass-mode .rgb-glow--yellow { left: -48%; bottom: -32%; }
+  html.rgb-glass-mode .rgb-glow--red { right: -51%; top: 1%; }
+  html.rgb-glass-mode .focus-overlay .rgb-glow { width: 101vmax; height: 101vmax; }
 }
-@media(prefers-reduced-motion:reduce) {
+@media (prefers-reduced-motion:reduce) {
   html.rgb-glass-mode .rgb-glow {
     animation: none !important;
-    opacity: .29;
     transform: scale(1);
+    opacity: .28;
     will-change: auto;
   }
 }
