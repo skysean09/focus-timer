@@ -812,3 +812,34 @@ html.rgb-glass-mode .rgb-glow {
     filter: blur(21px);
   }
 }
+
+
+/* v0.2.14 — one-tap deletion from the recent history card. */
+.recent-delete {
+  flex: 0 0 auto;
+  appearance: none;
+  border: 1px solid rgba(224,28,72,.24);
+  border-radius: 9px;
+  background: rgba(224,28,72,.065);
+  color: #f4a7b9;
+  font-size: 11px;
+  font-weight: 750;
+  padding: 8px 10px;
+  min-height: 35px;
+  white-space: nowrap;
+}
+.recent-delete:hover:not(:disabled) {
+  background: rgba(224,28,72,.15);
+  border-color: rgba(224,28,72,.43);
+  color: #ffd6df;
+}
+.recent-delete:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+@media (max-width: 390px) {
+  .recent-item { gap: 8px; }
+  .recent-delete { padding: 8px; }
+  .recent-item .subject-icon { width: 30px;height: 30px; }
+  .recent-duration { font-size: 12px; }
+}
