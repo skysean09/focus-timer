@@ -479,3 +479,21 @@ html.focus-mode-active,html.focus-mode-active body{overflow:hidden;}
   #insightTotal, #insightSessionCount { font-size: clamp(20px, 4.8vw, 29px); }
   /* Let the full-screen clock retain its already-tested responsive sizes. */
 }
+
+
+/* v0.2.7 — fading fullscreen gesture hint.
+   Visible for 2.5s after opening or touching, then softly fades out. */
+.focus-overlay-bottom {
+  opacity: 0;
+  transition: opacity .85s ease-in-out;
+}
+.focus-overlay-bottom.is-visible {
+  opacity: 1;
+  transition: opacity .18s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .focus-overlay-bottom,
+  .focus-overlay-bottom.is-visible {
+    transition: none;
+  }
+}
