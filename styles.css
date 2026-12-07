@@ -797,3 +797,18 @@ html.rgb-glass-mode.focus-mode-active body > .rgb-ambient { display: none; }
   html.rgb-glass-mode .rgb-glow--yellow {left:-32%;bottom:-28%;top:auto;}
   html.rgb-glass-mode .rgb-glow--red {right:-35%;top:-22%;left:auto;}
 }
+
+/* v0.2.13 — Make drifting glows readable through glass without hard halos. */
+html.rgb-glass-mode .card {
+  background:
+    radial-gradient(ellipse at 14% 9%,rgba(77,113,255,.045),transparent 76%),
+    linear-gradient(145deg,rgba(39,44,60,.46),rgba(14,17,28,.57) 78%);
+}
+html.rgb-glass-mode .rgb-glow {
+  filter: blur(28px);
+}
+@media (max-width:700px) {
+  html.rgb-glass-mode .rgb-glow {
+    filter: blur(21px);
+  }
+}
