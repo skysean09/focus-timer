@@ -1,25 +1,18 @@
-/* focus. v0.2.19 — switchable timer sounds through the device's ordinary audio output.
+/* focus. v0.2.20 — timer-only switchable sounds through the device's ordinary audio output.
    Uses Web Audio where available, with HTML audio fallback. */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const C = window.FocusCore;
   const app = window.FocusApp;
   const toggle = $('alarmToggle');
   const options = $('alarmOptions');
-  const minutesSelect = $('alarmMinutes');
   const testButton = $('alarmTest');
   const status = $('alarmStatus');
-  if (!C || !app || !toggle || !options || !minutesSelect || !testButton || !status) return;
+  if (!app || !toggle || !options || !testButton || !status) return;
 
   const KEY='focus.alarm.preference.v1';
-  const MILESTONE_KEY='focus.alarm.milestone.v1';
-  const allowedMinutes=new Set([5,10,15,20,25,30,45,60,90,120]);
-  let prefs={enabled:false,minutes:25};
+  let prefs={enabled:false};
   let context=null;
-  let lastSessionId=null;
-  let lastBucket=0;
-  let lastTickAt=Date.now();
 
   const AudioContextCtor=window.AudioContext || window.webkitAudioContext;
   // Used when Web Audio is not supported.
@@ -52,21 +45,20 @@
   }
 
   fallback.src=makeWav();
-  function getSaved(key) {
-    try {return JSON.parse(localStorage.getItem(key));}
+  function getSaved() {
+    try {return JSON.parse(localStorage.getItem(KEY));}
     catch (_) {return null;}
   }
-  function save(key,obj){
-    try {localStorage.setItem(key,JSON.stringify(obj));}
+  function savePreference(){
+    try {localStorage.setItem(KEY,JSON.stringify(prefs));}
     catch (_) {}
   }
   function render(){
     toggle.checked=prefs.enabled;
     options.hidden=!prefs.enabled;
-    minutesSelect.value=String(prefs.minutes);
     testButton.disabled=!prefs.enabled;
     status.textContent=prefs.enabled?
-      '알람 켜짐 · 휴대폰/노트북의 현재 소리 출력으로 재생돼.':'알람 꺼짐';
+      '알람 켜짐 · 타이머가 끝나면 현재 출력 장치로 재생돼.':'알람 꺼짐';
   }
   async function ensureAudio() {
     if (!AudioContextCtor) return null;
@@ -118,66 +110,28 @@
     prefs.enabled=toggle.checked;
     if (!prefs.enabled) fallback.pause();
     else {
-      // Start/resume within this user gesture to unlock mobile browser audio.
+      // A direct user gesture makes browser audio playback more reliable.
       ensureAudio();
     }
-    save(KEY,prefs);
+    savePreference();
     render();
-    resetMilestone();
   });
-  minutesSelect.addEventListener('change',()=>{
-    const minutes=Number(minutesSelect.value);
-    if (!allowedMinutes.has(minutes))return;
-    prefs.minutes=minutes;
-    save(KEY,prefs);
-    resetMilestone();
-  });
+  // If enabled was restored from storage, unlock audio on the next timer interaction.
+  document.addEventListener('pointerdown',event=>{
+    if (!prefs.enabled || $('timerPanel')?.hidden) return;
+    if (event.target?.closest?.(
+      '#countdownStartPause, #routineStartPause, #focusPrimary'
+    )) ensureAudio();
+  },{passive:true});
   testButton.addEventListener('click',async()=>{
     if (!(await playSafeSound())) {
       status.textContent='알람 소리가 차단됐어. 기기 볼륨과 브라우저 재생 권한을 확인해줘.';
     }
   });
-  function resetMilestone(){
-    const state=app.getState();
-    const id=state.draftSession?.id;
-    lastSessionId=id||null;
-    lastBucket=id?Math.floor(C.currentElapsed(state)/(prefs.minutes*60000)):0;
-    save(MILESTONE_KEY,{id:lastSessionId,bucket:lastBucket,minutes:prefs.minutes});
-    lastTickAt=Date.now();
-  }
-  function checkMilestone(){
-    const now=Date.now();
-    const session=app.getState().draftSession;
-    const id=session?.id;
-    if (!id) {lastSessionId=null;lastBucket=0;lastTickAt=now;return;}
-    const bucket=Math.floor(C.currentElapsed(app.getState())/(prefs.minutes*60000));
-    if (id!==lastSessionId) {
-      const prev=getSaved(MILESTONE_KEY);
-      lastSessionId=id;
-      lastBucket=prev?.id===id&&prev.minutes===prefs.minutes?prev.bucket:bucket;
-    }
-    if (bucket>lastBucket) {
-      const onTime=now-lastTickAt<12000;
-      lastBucket=bucket;
-      save(MILESTONE_KEY,{id,bucket,minutes:prefs.minutes});
-      if (prefs.enabled && session.status==='RUNNING' && !document.hidden && onTime) {
-        app.toast('순공 '+bucket*prefs.minutes+'분 달성');
-        playSafeSound().then(played=>{
-          if (!played)status.textContent='알람이 차단됐어. 소리 테스트를 눌러줘.';
-        });
-      }
-    }
-    lastTickAt=now;
-  }
   window.addEventListener('pagehide',()=>fallback.pause());
-  const stored=getSaved(KEY);
-  if (stored) {
-    prefs.enabled=stored.enabled===true;
-    if (allowedMinutes.has(Number(stored.minutes))) prefs.minutes=Number(stored.minutes);
-  }
+  const stored=getSaved();
+  if (stored) prefs.enabled=stored.enabled===true;
   render();
-  resetMilestone();
-  window.setInterval(checkMilestone,1000);
   window.FocusAlarm={
     notifyRoutine,
     isEnabled:()=>prefs.enabled,
