@@ -18,7 +18,7 @@
       }
     } catch (_) {}
   </script>
-  <link rel="stylesheet" href="styles.css?v=0.2.17" />
+  <link rel="stylesheet" href="styles.css?v=0.2.18" />
 </head>
 <body>
 <div class="rgb-ambient" aria-hidden="true">
@@ -47,7 +47,7 @@
     <div class="header-inner">
       <a class="wordmark" href="#timer" aria-label="focus. 타이머">focus.</a>
       <div class="header-right">
-        <span class="version-mini">BETA v0.2.17</span>
+        <span class="version-mini">BETA v0.2.18</span>
         <button id="focusOpen" class="focus-open" type="button" aria-label="시계 전체화면 열기" title="시계 전체화면 (F)"><svg class="icon"><use href="#i-expand" /></svg><span>전체화면</span></button>
         <button id="settingsOpen" class="settings-open" type="button"><svg class="icon"><use href="#i-settings" /></svg><span>설정</span></button>
       </div>
@@ -71,16 +71,36 @@
           <div class="card-header timer-head">
             <div class="title-group">
               <span class="title-icon timer-icon"><svg class="icon"><use href="#i-timer" /></svg></span>
-              <h2 id="timerHeading">순공 타이머</h2>
+              <h2 id="timerHeading">스톱워치</h2>
             </div>
             <div class="status-pill" id="statusPill"><span class="status-dot"></span><span id="statusText">대기 중</span></div>
           </div>
 
           <div class="timer-mode-switch" role="group" aria-label="타이머 모드">
-            <button id="timerModeBasic" type="button" aria-pressed="true" class="active">기본 타이머</button>
-            <button id="timerModeRoutine" type="button" aria-pressed="false">저장한 루틴</button>
+            <button id="timerModeBasic" type="button" aria-pressed="true" class="active">스톱워치</button>
+            <button id="timerModeRoutine" type="button" aria-pressed="false">타이머</button>
           </div>
-          <section id="routineRuntime" class="routine-runtime" aria-label="루틴 타이머" hidden>
+          <section id="timerPanel" class="timer-panel" aria-label="카운트다운 타이머" hidden>
+            <div class="timer-kind-switch" role="group" aria-label="타이머 종류">
+              <button id="timerKindCountdown" type="button" aria-pressed="true" class="active">일반 타이머</button>
+              <button id="timerKindRoutine" type="button" aria-pressed="false">저장한 루틴</button>
+            </div>
+            <section id="countdownRuntime" class="countdown-runtime" aria-label="일반 타이머">
+              <div class="countdown-set" id="countdownSet">
+                <label>시간<input id="countdownHours" type="number" inputmode="numeric" min="0" max="23" step="1" value="0" /></label>
+                <span>:</span>
+                <label>분<input id="countdownMinutes" type="number" inputmode="numeric" min="0" max="59" step="1" value="25" /></label>
+                <span>:</span>
+                <label>초<input id="countdownSeconds" type="number" inputmode="numeric" min="0" max="59" step="1" value="0" /></label>
+              </div>
+              <div id="countdownClock" class="routine-clock" role="timer" aria-label="남은 시간">00:25:00</div>
+              <p id="countdownStatus" class="countdown-status" role="status">시간을 설정하고 시작해줘.</p>
+              <div class="routine-actions countdown-actions">
+                <button id="countdownStartPause" type="button" class="button button-primary">타이머 시작</button>
+                <button id="countdownReset" type="button" class="button button-outline" disabled>초기화</button>
+              </div>
+            </section>
+            <section id="routineRuntime" class="routine-runtime" aria-label="저장한 루틴 타이머" hidden>
             <div class="routine-choose">
               <label for="routineSelect">저장된 루틴</label>
               <select id="routineSelect"></select>
@@ -101,6 +121,7 @@
               </div>
             </div>
             <p class="routine-disclaimer">루틴은 시간표 연습용 카운트다운이야. 기존 순공 기록은 자동으로 수정하지 않아.</p>
+            </section>
           </section>
           <p class="subject-caption"><span class="small-overline">현재 과목</span><strong id="currentSubject">수학</strong></p>
           <div class="timer-digits" id="timerDisplay" role="timer" aria-label="경과 시간 0시간 0분 0초">00:00:00</div>
@@ -119,7 +140,7 @@
 
           <div class="alarm-panel" id="alarmPanel">
             <div class="alarm-top">
-              <div class="alarm-title"><strong>타이머 알람</strong><span>순공 시간 또는 루틴 단계가 끝나면 알려줘</span></div>
+              <div class="alarm-title"><strong>알람</strong><span>스톱워치 구간 · 타이머 종료 · 루틴 단계 종료</span></div>
               <label class="glass-switch alarm-switch" for="alarmToggle">
                 <input type="checkbox" id="alarmToggle" role="switch" aria-label="타이머 알람 켜기 또는 끄기" aria-controls="alarmOptions" />
                 <span class="glass-switch-track" aria-hidden="true"></span>
@@ -127,7 +148,7 @@
             </div>
             <div class="alarm-options" id="alarmOptions" hidden>
               <div class="alarm-controls">
-                <label class="alarm-minutes-label" for="alarmMinutes">기본 타이머: 매
+                <label class="alarm-minutes-label" for="alarmMinutes">스톱워치: 매
                   <select id="alarmMinutes">
                     <option value="5">5분</option><option value="10">10분</option>
                     <option value="15">15분</option><option value="20">20분</option>
@@ -217,7 +238,7 @@
       <a class="nav-item" href="#insights"><svg class="icon"><use href="#i-graph" /></svg>통계</a>
       <button class="nav-item" id="bottomSettings" type="button"><svg class="icon"><use href="#i-settings" /></svg>설정</button>
     </nav>
-    <footer class="page-footer"><span>focus. · v0.2.17 / M02</span><span>네 공부 기록은 이 브라우저에만 저장돼.</span></footer>
+    <footer class="page-footer"><span>focus. · v0.2.18 / M02</span><span>네 공부 기록은 이 브라우저에만 저장돼.</span></footer>
   </div>
 </div>
 
@@ -262,7 +283,7 @@
     </div>
     <div class="settings-block"><div class="setting-header"><h3>집중 목표</h3><p>하루 기본 목표 5시간 · 변경 기능은 M03에서 제공해.</p></div><div class="setting-info"><span class="status-dot blue"></span>오늘의 진행바는 5시간 기준으로 계산돼.</div></div>
     <div class="settings-block"><div class="setting-header"><h3>데이터와 개인정보</h3><p>로그인이나 서버 없이 현재 브라우저에서만 작동해.</p></div><div class="privacy-warning"><svg class="icon"><use href="#i-info" /></svg><span>브라우저 데이터를 지우거나 시크릿 모드에서 사용하면 기록이 사라질 수 있어. 다른 기기와 동기화되지 않아.</span></div></div>
-    <div class="settings-foot"><span>focus. v0.2.17 · M02</span><button id="settingsDone" type="button" class="button button-primary">완료</button></div>
+    <div class="settings-foot"><span>focus. v0.2.18 · M02</span><button id="settingsDone" type="button" class="button button-primary">완료</button></div>
   </div>
 </dialog>
 
@@ -308,6 +329,6 @@
 <script src="src/screen-awake.js?v=0.2.17" defer></script>
 <script src="src/glass-mode.js?v=0.2.13" defer></script>
 <script src="src/timer-alarm.js?v=0.2.17" defer></script>
-<script src="src/timer-routines.js?v=0.2.17" defer></script>
+<script src="src/timer-routines.js?v=0.2.18" defer></script>
 </body>
 </html>
