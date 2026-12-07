@@ -266,19 +266,35 @@
     drawRoutine();
   }
   function startOrResume() {
-    if (!app.canWrite()) {app.toast('다른 탭에서 사용 중이거나 저장소를 사용할 수 없어.');return;}
-    if (C.timerStatus(app.getState())!=='IDLE') {
-      app.toast('기본 타이머 세션을 먼저 종료·저장한 다음 루틴을 시작해줘.');
+    if (!app.canWrite()) {
+      app.toast('다른 탭에서 사용 중이거나 저장소를 사용할 수 없어.');
       return;
     }
-    if (!data.run || data.run.status==='complete' || data.run.routineId!==data.selectedId) {
-      data.run={routineId:data.selectedId,steps:selected().steps.map(s=>({...s})),
-        index:0,elapsedMs:0,since:Date.now(),status:'running'};
-    } else if (data.run.status==='paused') {
+    if (C.timerStatus(app.getState())!=='IDLE') {
+      app.toast('스톱워치 세션을 종료·저장한 다음 타이머를 시작해줘.');
+      return;
+    }
+    const id=data.timerVariant==='countdown'?COUNTDOWN_ID:data.selectedId;
+    const previous=selectedRun();
+    if (!previous || previous.status==='complete') {
+      let steps;
+      if (data.timerVariant==='countdown') {
+        const time=configuredSeconds();
+        if (time===null) {app.toast('타이머는 1초 이상, 최대 23:59:59까지 설정해줘.');return;}
+        data.countdownSeconds=time;
+        steps=[{type:'study',name:'일반 타이머',durationMs:time*1000,
+          minutes:time/60,alarm:true}];
+      } else {
+        steps=selected().steps.map(st=>({...st}));
+      }
+      data.run={routineId:id,steps,index:0,elapsedMs:0,since:Date.now(),status:'running'};
+    } else if (previous.status==='paused') {
       data.run.status='running';
       data.run.since=Date.now();
     }
-    if (!save()) {data.run.status='paused';data.run.since=null;}
+    if (!save()) {
+      data.run.status='paused';data.run.since=null;
+    }
     drawRoutine();
   }
   function advance(now=Date.now(),skipped=false) {
@@ -290,7 +306,7 @@
     let finished=[];
     let guard=0;
     while (guard++<r.steps.length) {
-      const length=r.steps[r.index].minutes*60000;
+      const length=stepMs(r.steps[r.index]);
       if (!skipped && elapsed<length) break;
       const previous=r.steps[r.index];
       const overshoot=skipped?0:Math.max(0,elapsed-length);
@@ -314,32 +330,44 @@
       delayAtBoundary<12000 && finished.length===1;
     if (onTime) {
       const last=finished[finished.length-1];
-      app.toast(last.name+' 단계 완료'+(r.status==='complete'?' · 루틴 종료':' · 다음 단계 시작'));
+      // In fullscreen, transition seamlessly: just update the same clock and subject.
+      if ($('focusOverlay').hidden) {
+        app.toast(last.name+' 완료'+(r.status==='complete'?' · 타이머 종료':''));
+      }
       if (window.FocusAlarm) window.FocusAlarm.notifyRoutine(last.name,last.alarm);
     }
     save();
     drawRoutine();
   }
   function tick() {
-    if (data.run && data.run.status==='running' && data.mode==='routine') {
-      advance(Date.now());
-      if (!runtime.hidden) {
-        const r=data.run;
-        if (r.status==='running') {
-          const step=r.steps[r.index];
-          els.clock.textContent=seconds(step.minutes*60000-elapsedInStep());
-        }
-      }
-    }
+    if (!inTimer() || !data.run || data.run.status!=='running') return;
+    advance(Date.now());
+    if (data.run.status!=='running') return;
+    const remaining=seconds(stepMs(data.run.steps[data.run.index])-elapsedInStep());
+    if (data.timerVariant==='routine') els.clock.textContent=remaining;
+    else els.countdownClock.textContent=remaining;
+    emitTimerChange();
   }
+
   function setMode(mode) {
-    if (mode===data.mode) return;
-    if (mode==='routine' && C.timerStatus(app.getState())!=='IDLE') {
-      app.toast('기본 타이머를 종료·저장한 뒤 루틴 모드로 전환해줘.');
+    if(mode===data.mode) return;
+    if(mode==='timer' && C.timerStatus(app.getState())!=='IDLE') {
+      app.toast('스톱워치를 종료·저장한 뒤 타이머 모드로 전환해줘.');
       return;
     }
-    if (mode==='basic' && data.run?.status==='running') pause();
+    if(mode==='stopwatch' && data.run?.status==='running') pause();
     data.mode=mode;
+    save();drawPicker();drawRoutine();
+  }
+
+  function setTimerVariant(variant) {
+    if(data.timerVariant===variant)return;
+    if(hasLiveRun()) {
+      app.toast('현재 타이머를 종료하거나 초기화한 뒤 종류를 변경해줘.');
+      return;
+    }
+    data.run=null;
+    data.timerVariant=variant;
     save();drawPicker();drawRoutine();
   }
 
@@ -414,8 +442,30 @@
     } catch (error) {showError(error.message);}
   }
 
-  els.basic.addEventListener('click',()=>setMode('basic'));
-  els.routine.addEventListener('click',()=>setMode('routine'));
+  els.basic.addEventListener('click',()=>setMode('stopwatch'));
+  els.routine.addEventListener('click',()=>setMode('timer'));
+  els.kindCountdown.addEventListener('click',()=>setTimerVariant('countdown'));
+  els.kindRoutine.addEventListener('click',()=>setTimerVariant('routine'));
+  [els.hours,els.minutes,els.seconds].forEach(field=>field.addEventListener('change',()=>{
+    if (hasLiveRun()) return;
+    const time=configuredSeconds();
+    if (time===null) {
+      app.toast('타이머를 1초 이상, 최대 23:59:59로 설정해줘.');
+      drawCountdown();
+      return;
+    }
+    data.countdownSeconds=time;
+    data.run=null;
+    save();drawRoutine();
+  }));
+  els.countdownPlay.addEventListener('click',()=>{
+    if(data.run?.status==='running') pause();
+    else startOrResume();
+  });
+  els.countdownReset.addEventListener('click',()=>{
+    if(!data.run||data.run.routineId!==COUNTDOWN_ID)return;
+    data.run=null;save();drawRoutine();
+  });
   els.picker.addEventListener('change',()=>{
     if (hasLiveRun()) return;
     data.selectedId=els.picker.value;data.run=null;save();drawRoutine();
@@ -454,23 +504,35 @@
     if (!document.hidden) {advance(Date.now());drawRoutine();}
   });
   load();
-  if (data.mode==='routine' && C.timerStatus(app.getState())!=='IDLE') {
-    if (data.run && data.run.status==='running') {
+  if (data.mode==='timer' && C.timerStatus(app.getState())!=='IDLE') {
+    if (data.run?.status==='running') {
       data.run.elapsedMs=elapsedInStep();
       data.run.since=null;
       data.run.status='paused';
     }
-    data.mode='basic';
+    data.mode='stopwatch';
   }
-  if (data.mode==='basic' && data.run && data.run.status==='running') {
+  if (data.mode==='stopwatch' && data.run?.status==='running') {
     data.run.elapsedMs=elapsedInStep();
     data.run.since=null;
     data.run.status='paused';
   }
+  // The timer controls and immersive clock share a single source of truth.
+  window.FocusRoutines={
+    isRunning:()=>inTimer()&&data.run?.status==='running',
+    getState:()=>JSON.parse(JSON.stringify(data)),
+    fullscreenView,
+    primaryClick:()=>{
+      if (!inTimer()) return;
+      if (data.run?.status==='running') pause();
+      else startOrResume();
+    },
+    finishClick:()=>{
+      if (!inTimer()) return;
+      if (data.timerVariant==='countdown') els.countdownReset.click();
+      else els.stop.click();
+    }
+  };
   drawPicker();drawRoutine();
   window.setInterval(tick,350);
-  window.FocusRoutines={
-    isRunning:()=>data.mode==='routine'&&data.run?.status==='running',
-    getState:()=>JSON.parse(JSON.stringify(data))
-  };
 })();
