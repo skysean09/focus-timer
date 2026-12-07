@@ -843,3 +843,95 @@ html.rgb-glass-mode .rgb-glow {
   .recent-item .subject-icon { width: 30px;height: 30px; }
   .recent-duration { font-size: 12px; }
 }
+
+
+/* v0.2.17 — Timer modes, customizable exam routines, and headphone-only alarm. */
+.timer-mode-switch {
+  display: flex;
+  gap: 5px;
+  padding: 5px;
+  margin: 20px auto 0;
+  width: min(100%,410px);
+  border-radius: 13px;
+  border: 1px solid rgba(255,255,255,.09);
+  background: rgba(8,11,18,.46);
+}
+.timer-mode-switch button {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 9px;
+  color: #929db1;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 800;
+}
+.timer-mode-switch button.active {
+  background: rgba(77,113,255,.20);
+  color: #e4eaff;
+  box-shadow: inset 0 0 0 1px rgba(77,113,255,.36);
+}
+.timer-card.routine-active > .subject-caption,
+.timer-card.routine-active > .timer-digits,
+.timer-card.routine-active > .daily-progress,
+.timer-card.routine-active > .timer-actions,
+.timer-card.routine-active > .timer-toolbar,
+.timer-card.routine-active > .subjects-section {display: none !important;}
+.routine-runtime[hidden], .alarm-options[hidden] {display: none !important;}
+.routine-runtime {margin-top: 24px;}
+.routine-choose {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.routine-choose label {font-size:11px;color:#a9b6c9;font-weight:750;white-space:nowrap;}
+.routine-choose select {flex:1;min-width:160px;max-width:100%;min-height:41px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#1a1e29;color:#e8edfa;font-size:13px;padding:9px 11px;}
+.routine-choose .tiny-button,.routine-choose .tiny-danger {padding:10px;font-size:11px;}
+.routine-live {margin:24px 0 0;text-align:center;}
+.routine-step-tag {font-size:11px;font-weight:850;color:#8fa9ff;letter-spacing:.06em;}
+.routine-step-name {display:block;font-size:17px;font-weight:800;margin-top:10px;color:#f2f5ff;}
+.routine-clock {font-family:"Black Han Sans","Space Grotesk",sans-serif;font-size:clamp(42px,6.5vw,76px);font-variant-numeric:tabular-nums;line-height:1.3;margin:10px 0;color:#fff;letter-spacing:1px;}
+.routine-progress {font-size:11px;color:#838ea3;margin:0 0 18px;}
+.routine-steps {max-height:180px;overflow:auto;text-align:left;border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:5px 12px;background:rgba(9,12,21,.30);}
+.routine-step-line {display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.045);padding:10px 7px;color:#9198aa;font-size:12px;}
+.routine-step-line:last-child {border-bottom:0;}
+.routine-step-line span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.routine-step-line small {font-size:11px;white-space:nowrap;color:#7a859b;}
+.routine-step-line.current {color:#e0eaff;background:rgba(77,113,255,.085);border-radius:8px;font-weight:800;}
+.routine-step-line.current small {color:#a1b8ff;}
+.routine-step-line.finished {color:#596675;}
+.routine-actions {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px;margin-top:17px;}
+.routine-actions .button {font-size:13px;min-height:45px;padding:11px 14px;flex:1;}
+.routine-disclaimer {color:#788499;font-size:10px;line-height:1.5;text-align:center;margin:17px 0 0;}
+.alarm-panel {border:1px solid rgba(255,255,255,.09);background:rgba(14,19,31,.42);border-radius:15px;padding:15px 17px;margin:22px auto 2px;max-width:630px;}
+.alarm-top {display:flex;justify-content:space-between;gap:12px;align-items:center;}
+.alarm-title {display:flex;flex-direction:column;gap:5px;}
+.alarm-title strong {font-size:13px;color:#e4e9f6;}
+.alarm-title span {font-size:11px;color:#8692a4;}
+.alarm-switch {flex:0 0 47px;}
+.alarm-options {margin-top:17px;border-top:1px solid rgba(255,255,255,.07);padding-top:15px;}
+.alarm-controls {display:flex;gap:8px;flex-wrap:wrap;align-items:end;}
+.alarm-minutes-label {display:flex;flex-direction:column;gap:5px;color:#aab3c8;font-size:11px;font-weight:750;}
+.alarm-minutes-label select {background:#1d2230;border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:10px;color:#f0f3ff;font-size:12px;min-height:41px;}
+.alarm-output-btn,.alarm-test-btn {padding:10px 12px;min-height:41px;border-radius:9px;border:1px solid rgba(128,159,255,.25);background:rgba(77,113,255,.11);color:#c1cfff;font-weight:750;font-size:11px;}
+.alarm-test-btn {border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#d0d7e6;}
+.alarm-status {font-size:11px;color:#b6c9ff;line-height:1.5;margin:13px 0 0;}
+.alarm-warning {font-size:10px;color:#8490a3;line-height:1.6;margin:9px 0 0;}
+.routine-dialog .routine-form {width:min(94vw,780px);max-height:min(86vh,900px);overflow:auto;}
+.routine-name-label {display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:750;color:#aeb7c6;margin-top:22px;}
+.routine-name-label input {border:1px solid rgba(255,255,255,.13);background:#141923;border-radius:10px;color:#fff;padding:12px;font-size:13px;width:100%;}
+.routine-editor-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:19px 0 11px;font-size:13px;}
+.routine-editor-steps {display:flex;flex-direction:column;gap:9px;}
+.routine-edit-row {display:grid;grid-template-columns:minmax(70px,.7fr) minmax(110px,2fr) minmax(60px,.8fr) auto 30px 30px 30px;gap:5px;align-items:center;}
+.routine-edit-row select,.routine-edit-row input:not([type="checkbox"]) {min-width:0;width:100%;background:#171c27;border:1px solid rgba(255,255,255,.11);border-radius:9px;padding:9px 8px;min-height:39px;color:#fff;font-size:12px;}
+.routine-edit-row button {border:1px solid rgba(255,255,255,.10);border-radius:8px;background:#292d37;color:#c9d2e2;min-height:36px;padding:3px;font-size:14px;}
+.routine-edit-row button:last-child {color:#ffb3c4;}
+.routine-alarm-check {display:flex;align-items:center;gap:3px;white-space:nowrap;font-size:11px;color:#cbd3e1;}
+.routine-alarm-check input {accent-color:var(--blue);}
+.routine-note {font-size:11px;line-height:1.6;color:#7e8b9e;}
+@media(max-width:700px) {
+  .routine-choose label {width:100%;}
+  .routine-choose select {flex-basis:100%;}
+  .routine-edit-row {grid-template-columns:78px minmax(0,1fr) 65px 30px 30px 30px;}
+  .routine-alarm-check {grid-column:1 / -1;grid-row:auto;justify-self:end;}
+  .routine-edit-row select,.routine-edit-row input:not([type="checkbox"]) {padding:8px 6px;}
+  .routine-clock {font-size:clamp(38px,11vw,64px);}
+  .alarm-panel {padding:13px;}
+}
