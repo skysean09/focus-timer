@@ -743,7 +743,7 @@ html.rgb-glass-mode .rgb-glow {
     rgba(77,113,255,.045) 72%,
     rgba(77,113,255,.012) 88%,
     rgba(77,113,255,0) 100%);
-  animation-delay: -1s;
+
 }
 .rgb-glow--green {
   right: -27%; bottom: -36%;
@@ -755,7 +755,7 @@ html.rgb-glass-mode .rgb-glow {
     rgba(88,196,87,.035) 75%,
     rgba(88,196,87,.008) 90%,
     rgba(88,196,87,0) 100%);
-  animation-delay: -4.2s;
+
 }
 .rgb-glow--yellow {
   left: -27%; bottom: -38%;
@@ -767,7 +767,7 @@ html.rgb-glass-mode .rgb-glow {
     rgba(255,193,7,.027) 74%,
     rgba(255,193,7,.007) 89%,
     rgba(255,193,7,0) 100%);
-  animation-delay: -7.1s;
+
 }
 .rgb-glow--red {
   right: -24%; top: -35%;
@@ -779,7 +779,7 @@ html.rgb-glass-mode .rgb-glow {
     rgba(224,28,72,.038) 74%,
     rgba(224,28,72,.009) 90%,
     rgba(224,28,72,0) 100%);
-  animation-delay: -9.6s;
+
 }
 @keyframes rgbGlassSoftPulse {
   0%, 100% { opacity: .19; transform: translate3d(0,0,0) scale(.84); }
@@ -788,6 +788,10 @@ html.rgb-glass-mode .rgb-glow {
   56% { opacity: .47; transform: translate3d(-1%,2%,0) scale(1.22); }
   78% { opacity: .23; transform: translate3d(0,0,0) scale(.98); }
 }
+html.rgb-glass-mode .rgb-glow--blue { animation-delay: -1s; }
+html.rgb-glass-mode .rgb-glow--green { animation-delay: -4.2s; }
+html.rgb-glass-mode .rgb-glow--yellow { animation-delay: -7.1s; }
+html.rgb-glass-mode .rgb-glow--red { animation-delay: -9.6s; }
 /* Remove static purple/pink blanket halos from earlier iterations. */
 html.rgb-glass-mode body::before,
 html.rgb-glass-mode .focus-overlay::before {
