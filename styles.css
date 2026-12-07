@@ -701,104 +701,72 @@ html.rgb-glass-mode .focus-clock {
 
 
 
-/* v0.2.11 — Brand-color RGB glass: four overlapping, borderless soft-light blooms.
-   Default/dark mode renders NONE of these elements or their animations. */
+
+/* v0.2.12 — Each brand-color light blooms, drifts and fades independently.
+   JavaScript sets randomized trajectories and duration with the Web Animations API.
+   Default dark mode contains no glow animations. */
 .rgb-ambient {
   display: none;
   position: fixed;
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  pointer-events: none;
   isolation: isolate;
   contain: layout style paint;
+  pointer-events: none;
 }
+html.rgb-glass-mode .rgb-ambient { display: block; }
 .rgb-glow {
   position: absolute;
-  width: clamp(460px, 77vw, 1050px);
-  height: clamp(460px, 80vh, 1000px);
+  left: 0;
+  top: 0;
+  width: 65vmin;
+  height: 65vmin;
   border-radius: 50%;
-  opacity: 0;
   pointer-events: none;
-  transform-origin: center;
+  opacity: 0;
   background-repeat: no-repeat;
   background-size: 100% 100%;
+  transform-origin: center center;
   mix-blend-mode: screen;
-  filter: blur(21px);
-  animation: none;
-}
-/* Stagger peaks, but all four colors glow at once throughout the 12s cycle. */
-html.rgb-glass-mode .rgb-ambient { display: block; }
-html.rgb-glass-mode .rgb-glow {
+  filter: blur(26px);
   will-change: opacity, transform;
-  animation: rgbGlassSoftPulse 12s ease-in-out infinite both;
 }
+/* Multiple smooth alpha stops and feathered blur: no hard circular light edges. */
 .rgb-glow--blue {
-  left: -25%; top: -33%;
-  background-image: radial-gradient(ellipse at center,
-    rgba(77,113,255,.44) 0%,
-    rgba(77,113,255,.34) 19%,
-    rgba(77,113,255,.23) 37%,
-    rgba(77,113,255,.12) 55%,
-    rgba(77,113,255,.045) 72%,
-    rgba(77,113,255,.012) 88%,
+  background-image: radial-gradient(circle at center,
+    rgba(77,113,255,.65) 0%, rgba(77,113,255,.50) 18%,
+    rgba(77,113,255,.31) 39%, rgba(77,113,255,.15) 59%,
+    rgba(77,113,255,.055) 78%, rgba(77,113,255,.012) 92%,
     rgba(77,113,255,0) 100%);
-
 }
 .rgb-glow--green {
-  right: -27%; bottom: -36%;
-  background-image: radial-gradient(ellipse at center,
-    rgba(88,196,87,.39) 0%,
-    rgba(88,196,87,.30) 18%,
-    rgba(88,196,87,.19) 38%,
-    rgba(88,196,87,.095) 57%,
-    rgba(88,196,87,.035) 75%,
-    rgba(88,196,87,.008) 90%,
+  background-image: radial-gradient(circle at center,
+    rgba(88,196,87,.55) 0%, rgba(88,196,87,.41) 18%,
+    rgba(88,196,87,.26) 39%, rgba(88,196,87,.13) 59%,
+    rgba(88,196,87,.045) 78%, rgba(88,196,87,.01) 92%,
     rgba(88,196,87,0) 100%);
-
 }
 .rgb-glow--yellow {
-  left: -27%; bottom: -38%;
-  background-image: radial-gradient(ellipse at center,
-    rgba(255,193,7,.32) 0%,
-    rgba(255,193,7,.24) 17%,
-    rgba(255,193,7,.16) 36%,
-    rgba(255,193,7,.085) 56%,
-    rgba(255,193,7,.027) 74%,
-    rgba(255,193,7,.007) 89%,
+  background-image: radial-gradient(circle at center,
+    rgba(255,193,7,.54) 0%, rgba(255,193,7,.41) 18%,
+    rgba(255,193,7,.26) 39%, rgba(255,193,7,.12) 59%,
+    rgba(255,193,7,.043) 78%, rgba(255,193,7,.01) 92%,
     rgba(255,193,7,0) 100%);
-
 }
 .rgb-glow--red {
-  right: -24%; top: -35%;
-  background-image: radial-gradient(ellipse at center,
-    rgba(224,28,72,.42) 0%,
-    rgba(224,28,72,.32) 20%,
-    rgba(224,28,72,.20) 39%,
-    rgba(224,28,72,.105) 57%,
-    rgba(224,28,72,.038) 74%,
-    rgba(224,28,72,.009) 90%,
+  background-image: radial-gradient(circle at center,
+    rgba(224,28,72,.62) 0%, rgba(224,28,72,.46) 18%,
+    rgba(224,28,72,.29) 39%, rgba(224,28,72,.14) 59%,
+    rgba(224,28,72,.05) 78%, rgba(224,28,72,.011) 92%,
     rgba(224,28,72,0) 100%);
-
 }
-@keyframes rgbGlassSoftPulse {
-  0%, 100% { opacity: .19; transform: translate3d(0,0,0) scale(.84); }
-  17% { opacity: .40; transform: translate3d(1%,-1%,0) scale(.94); }
-  36% { opacity: .72; transform: translate3d(0,1%,0) scale(1.10); }
-  56% { opacity: .47; transform: translate3d(-1%,2%,0) scale(1.22); }
-  78% { opacity: .23; transform: translate3d(0,0,0) scale(.98); }
-}
-html.rgb-glass-mode .rgb-glow--blue { animation-delay: -1s; }
-html.rgb-glass-mode .rgb-glow--green { animation-delay: -4.2s; }
-html.rgb-glass-mode .rgb-glow--yellow { animation-delay: -7.1s; }
-html.rgb-glass-mode .rgb-glow--red { animation-delay: -9.6s; }
-/* Remove static purple/pink blanket halos from earlier iterations. */
+/* Remove older static colored pseudo-elements, retaining only the drifting lights. */
 html.rgb-glass-mode body::before,
 html.rgb-glass-mode .focus-overlay::before {
   animation: none;
   opacity: 0;
 }
-/* Soften previous bright card rim lines: light should diffuse, not form outlines. */
 html.rgb-glass-mode .card {
   border: 1px solid rgba(187,204,248,.12);
   background:
@@ -806,41 +774,26 @@ html.rgb-glass-mode .card {
     linear-gradient(145deg,rgba(39,44,60,.56),rgba(14,17,28,.69) 78%);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.055),0 18px 44px rgba(0,0,0,.20);
 }
-/* The fullscreen sheet gets its own light layer; its text remains above the glow. */
+/* Focus mode has its own instance of the glow field. */
 html.rgb-glass-mode .focus-overlay > .rgb-ambient {
   position: absolute;
   inset: 0;
   z-index: 0;
 }
-html.rgb-glass-mode .focus-overlay .rgb-glow {
-  width: clamp(520px, 85vw, 1150px);
-  height: clamp(520px, 86vh, 1000px);
-}
-html.rgb-glass-mode .focus-overlay .rgb-glow--blue { left: -25%; top: -35%; }
-html.rgb-glass-mode .focus-overlay .rgb-glow--green { right: -24%; bottom: -39%; }
-html.rgb-glass-mode .focus-overlay .rgb-glow--yellow { left: -26%; bottom: -40%; }
-html.rgb-glass-mode .focus-overlay .rgb-glow--red { right: -25%; top: -35%; }
-/* Do not run two sets of glows simultaneously when the timer goes fullscreen. */
 html.rgb-glass-mode.focus-mode-active body > .rgb-ambient { display: none; }
-/* Ensure the fullscreen sheet stays truly hidden when not active. */
 .focus-overlay[hidden] { display: none !important; }
 @media (max-width:700px) {
-  html.rgb-glass-mode .rgb-glow {
-    width: 94vmax;
-    height: 94vmax;
-    filter: blur(14px);
-  }
-  html.rgb-glass-mode .rgb-glow--blue { left: -53%; top: -16%; }
-  html.rgb-glass-mode .rgb-glow--green { right: -47%; bottom: -26%; }
-  html.rgb-glass-mode .rgb-glow--yellow { left: -48%; bottom: -32%; }
-  html.rgb-glass-mode .rgb-glow--red { right: -51%; top: 1%; }
-  html.rgb-glass-mode .focus-overlay .rgb-glow { width: 101vmax; height: 101vmax; }
+  .rgb-glow {filter: blur(19px);}
 }
 @media (prefers-reduced-motion:reduce) {
   html.rgb-glass-mode .rgb-glow {
-    animation: none !important;
-    transform: scale(1);
-    opacity: .28;
     will-change: auto;
+    opacity: .20;
+    width: 75vmax;
+    height: 75vmax;
   }
+  html.rgb-glass-mode .rgb-glow--blue {left:-35%;top:-18%;}
+  html.rgb-glass-mode .rgb-glow--green {right:-35%;bottom:-20%;left:auto;top:auto;}
+  html.rgb-glass-mode .rgb-glow--yellow {left:-32%;bottom:-28%;top:auto;}
+  html.rgb-glass-mode .rgb-glow--red {right:-35%;top:-22%;left:auto;}
 }
