@@ -1,4 +1,4 @@
-/* focus. v0.2.7 — auto-hiding fullscreen hint and pull-down dismiss.
+/* focus. v0.2.8 — tap-to-reveal fullscreen controls and pull-down dismiss.
    The existing M01 timer and localStorage remain the single source of truth. */
 (() => {
   'use strict';
@@ -10,6 +10,7 @@
   const stateText = byId('focusState');
   const primary = byId('focusPrimary');
   const finish = byId('focusFinish');
+  const actions = overlay && overlay.querySelector('.focus-overlay-actions');
   const hint = overlay && overlay.querySelector('.focus-overlay-bottom');
   const app = document.querySelector('.app');
   const original = {
@@ -27,7 +28,29 @@
   let wheelResetTimer = null;
   let closeTimer = null;
   let hintTimer = null;
+  let actionsTimer = null;
+  let tapPointer = null;
   const HINT_VISIBLE_MS = 2500;
+  const ACTIONS_VISIBLE_MS = 5000;
+
+  function hideActions() {
+    window.clearTimeout(actionsTimer);
+    actionsTimer = null;
+    if (actions) {
+      actions.classList.remove('is-visible');
+      actions.inert = true;
+      actions.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  function showActions() {
+    if (!actions || overlay.hidden || closing) return;
+    window.clearTimeout(actionsTimer);
+    actions.classList.add('is-visible');
+    actions.inert = false;
+    actions.setAttribute('aria-hidden', 'false');
+    actionsTimer = window.setTimeout(hideActions, ACTIONS_VISIBLE_MS);
+  }
 
   function showHint() {
     if (!hint || overlay.hidden || closing) return;
@@ -77,6 +100,8 @@
     if (overlay.hidden || closing) return;
     closing = true;
     resetHint();
+    hideActions();
+    tapPointer = null;
     pointerDrag = null;
     window.clearTimeout(wheelResetTimer);
     wheelResetTimer = null;
@@ -116,6 +141,8 @@
     sync();
     pointerDrag = null;
     wheelDistance = 0;
+    hideActions();
+    tapPointer = null;
     overlay.classList.remove('is-closing', 'is-dragging');
     overlay.style.removeProperty('--pull-y');
     overlay.hidden = false;
@@ -151,6 +178,13 @@
   // Repeated taps restart the 2.5-second visibility window.
   overlay.addEventListener('pointerdown', showHint);
 
+  // Only a short tap reveals the controls; dragging the sheet should not.
+  overlay.addEventListener('pointerdown', event => {
+    if (overlay.hidden || closing || !event.isPrimary) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    tapPointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  });
+
   // Drag any non-control area downward with a mouse, stylus or finger.
   overlay.addEventListener('pointerdown', event => {
     if (overlay.hidden || closing || pointerDrag || !event.isPrimary) return;
@@ -176,7 +210,16 @@
     else bounceBack();
   }
   overlay.addEventListener('pointerup', event => finishDrag(event));
-  overlay.addEventListener('pointercancel', event => finishDrag(event, true));
+  overlay.addEventListener('pointerup', event => {
+    if (!tapPointer || event.pointerId !== tapPointer.id) return;
+    const distance = Math.hypot(event.clientX - tapPointer.x, event.clientY - tapPointer.y);
+    tapPointer = null;
+    if (distance <= 12) showActions();
+  });
+  overlay.addEventListener('pointercancel', event => {
+    tapPointer = null;
+    finishDrag(event, true);
+  });
   overlay.addEventListener('lostpointercapture', event => {
     if (pointerDrag && event.pointerId === pointerDrag.id) {
       pointerDrag = null;
@@ -215,6 +258,8 @@
       dismiss();
       return;
     }
+    // Keyboard-only users can reveal the actions too.
+    if (event.key === 'Tab' && !overlay.hidden && !closing) showActions();
     const target = event.target;
     const editing = target instanceof Element &&
       !!target.closest('input,textarea,select,[contenteditable="true"]');
