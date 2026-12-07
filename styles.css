@@ -264,7 +264,7 @@ html.focus-mode-active,html.focus-mode-active body{overflow:hidden;}
 .focus-overlay-center{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:34px 0;gap:0;width:100%;}
 .focus-overline{font-size:clamp(11px,1vw,14px);letter-spacing:.24em;font-weight:800;color:#8fa7ff;margin:0 0 clamp(12px,3vh,24px);}
 .focus-subject{font-size:clamp(17px,2vw,26px);font-weight:700;letter-spacing:-.025em;color:#c4ccdc;margin:0 0 clamp(6px,2vh,18px);}
-.focus-clock{font-family:"Gasoek One",sans-serif;font-size:clamp(36px,min(9.7vw,18vh),160px);font-weight:400;line-height:1.25;letter-spacing:-.035em;white-space:nowrap;max-width:100%;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";text-align:center;}
+.focus-clock{font-family:"Gasoek One",sans-serif;font-size:clamp(36px,min(9.7vw,18vh),160px);font-weight:400;line-height:1.25;letter-spacing:2px;white-space:nowrap;max-width:100%;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";text-align:center;}
 .focus-clock.long-duration{font-size:clamp(30px,min(8vw,15vh),130px);}
 .focus-status{display:inline-flex;align-items:center;gap:9px;margin:clamp(12px,3vh,26px) 0 0;font-size:14px;color:#a4aec0;font-weight:700;}
 .focus-status-dot{width:9px;height:9px;border-radius:50%;background:#727b8d;}
@@ -284,7 +284,7 @@ html.focus-mode-active,html.focus-mode-active body{overflow:hidden;}
   .focus-overlay{padding:18px 16px;}
   .focus-exit{padding:10px 12px;font-size:12px;}
   .focus-exit kbd{display:none;}
-  .focus-clock{font-size:clamp(32px,9.4vw,72px);letter-spacing:-.035em;}
+  .focus-clock{font-size:clamp(32px,9.4vw,72px);letter-spacing:2px;}
   .focus-clock.long-duration{font-size:clamp(27px,8vw,56px);}
   .focus-overlay-actions{width:100%;gap:10px;}
   .focus-overlay-primary,.focus-overlay-finish{min-width:0;flex:1 1 145px;font-size:14px;padding:14px 12px;}
