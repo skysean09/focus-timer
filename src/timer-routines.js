@@ -191,6 +191,8 @@
     const r=data.run;
     if (!r || !['running','paused'].includes(r.status)) return;
     let elapsed=elapsedInStep(now);
+    const manuallySkipped=skipped;
+    let delayAtBoundary=Infinity;
     let finished=[];
     let guard=0;
     while (guard++<r.steps.length) {
@@ -198,6 +200,7 @@
       if (!skipped && elapsed<length) break;
       const previous=r.steps[r.index];
       const overshoot=skipped?0:Math.max(0,elapsed-length);
+      delayAtBoundary=skipped?Infinity:overshoot;
       finished.push(previous);
       if (r.index===r.steps.length-1) {
         r.status='complete';
@@ -213,7 +216,8 @@
     }
     if (!finished.length) return;
     // Wake only on prompt transitions, never on late returns from sleeping tabs.
-    const onTime=!document.hidden && (skipped || elapsed<12000) && finished.length===1;
+    const onTime=!document.hidden && !manuallySkipped &&
+      delayAtBoundary<12000 && finished.length===1;
     if (onTime) {
       const last=finished[finished.length-1];
       app.toast(last.name+' 단계 완료'+(r.status==='complete'?' · 루틴 종료':' · 다음 단계 시작'));
@@ -356,7 +360,19 @@
     if (!document.hidden) {advance(Date.now());drawRoutine();}
   });
   load();
-  if (data.mode==='routine' && C.timerStatus(app.getState())!=='IDLE') data.mode='basic';
+  if (data.mode==='routine' && C.timerStatus(app.getState())!=='IDLE') {
+    if (data.run && data.run.status==='running') {
+      data.run.elapsedMs=elapsedInStep();
+      data.run.since=null;
+      data.run.status='paused';
+    }
+    data.mode='basic';
+  }
+  if (data.mode==='basic' && data.run && data.run.status==='running') {
+    data.run.elapsedMs=elapsedInStep();
+    data.run.since=null;
+    data.run.status='paused';
+  }
   drawPicker();drawRoutine();
   window.setInterval(tick,350);
   window.FocusRoutines={
