@@ -1,4 +1,4 @@
-/* focus. v0.2.4 — pull-down to dismiss the fullscreen clock.
+/* focus. v0.2.7 — auto-hiding fullscreen hint and pull-down dismiss.
    The existing M01 timer and localStorage remain the single source of truth. */
 (() => {
   'use strict';
@@ -10,6 +10,7 @@
   const stateText = byId('focusState');
   const primary = byId('focusPrimary');
   const finish = byId('focusFinish');
+  const hint = overlay && overlay.querySelector('.focus-overlay-bottom');
   const app = document.querySelector('.app');
   const original = {
     clock: byId('timerDisplay'), subject: byId('currentSubject'),
@@ -25,6 +26,25 @@
   let wheelDistance = 0;
   let wheelResetTimer = null;
   let closeTimer = null;
+  let hintTimer = null;
+  const HINT_VISIBLE_MS = 2500;
+
+  function showHint() {
+    if (!hint || overlay.hidden || closing) return;
+    window.clearTimeout(hintTimer);
+    hint.classList.add('is-visible');
+    hintTimer = window.setTimeout(() => {
+      hint.classList.remove('is-visible');
+      hintTimer = null;
+    }, HINT_VISIBLE_MS);
+  }
+
+  function resetHint() {
+    window.clearTimeout(hintTimer);
+    hintTimer = null;
+    if (hint) hint.classList.remove('is-visible');
+  }
+
   const dismissThreshold = () => Math.min(170, Math.max(105, window.innerHeight * 0.17));
 
   function sync() {
@@ -56,6 +76,7 @@
   function dismiss() {
     if (overlay.hidden || closing) return;
     closing = true;
+    resetHint();
     pointerDrag = null;
     window.clearTimeout(wheelResetTimer);
     wheelResetTimer = null;
@@ -98,6 +119,7 @@
     overlay.classList.remove('is-closing', 'is-dragging');
     overlay.style.removeProperty('--pull-y');
     overlay.hidden = false;
+    showHint();
     document.documentElement.classList.add('focus-mode-active');
     if (app) app.inert = true;
     overlay.focus({ preventScroll: true });
@@ -124,6 +146,10 @@
     dismiss();
     original.finish.click();
   });
+
+  // A tap anywhere reveals the instruction again, even on the timer controls.
+  // Repeated taps restart the 2.5-second visibility window.
+  overlay.addEventListener('pointerdown', showHint);
 
   // Drag any non-control area downward with a mouse, stylus or finger.
   overlay.addEventListener('pointerdown', event => {
