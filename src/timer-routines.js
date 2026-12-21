@@ -82,7 +82,7 @@
           manualStep && Number.isInteger(manualStep.durationMs) &&
           manualStep.durationMs>=1000 && manualStep.durationMs<=86399000;
         const definition=manualValid
-          ? {steps:[{type:'study',name:'일반 타이머',durationMs:manualStep.durationMs,
+          ? {steps:[{type:'study',name:examName()||'일반 타이머',durationMs:manualStep.durationMs,
               minutes:manualStep.durationMs/60000,alarm:true}]}
           : routines.find(x=>x.id===id);
         const idx=Number(raw.run.index);
@@ -232,7 +232,7 @@
     if(!inTimer()) return null;
     const r=selectedRun(),step=r?r.steps[r.index]
       :data.timerVariant==='countdown'
-        ? {name:'일반 타이머',durationMs:data.countdownSeconds*1000}
+        ? {name:examName()||'일반 타이머',durationMs:data.countdownSeconds*1000}
         :selected().steps[0];
     const done=r?.status==='complete';
     return {
@@ -282,7 +282,7 @@
         const time=configuredSeconds();
         if (time===null) {app.toast('타이머는 1초 이상, 최대 23:59:59까지 설정해줘.');return;}
         data.countdownSeconds=time;
-        steps=[{type:'study',name:'일반 타이머',durationMs:time*1000,
+        steps=[{type:'study',name:examName()||'일반 타이머',durationMs:time*1000,
           minutes:time/60,alarm:true}];
       } else {
         steps=selected().steps.map(st=>({...st}));
@@ -334,10 +334,11 @@
       if ($('focusOverlay').hidden) {
         app.toast(last.name+' 완료'+(r.status==='complete'?' · 타이머 종료':''));
       }
-      if (window.FocusAlarm) window.FocusAlarm.notifyRoutine(last.name,last.alarm);
+      if (!prefs.silent && window.FocusAlarm) window.FocusAlarm.notifyRoutine(last.name,last.alarm);
     }
     save();
     drawRoutine();
+    if(!manuallySkipped && delayAtBoundary<12000)signal(r.status==='complete'?'시간 종료':'단계 종료');
   }
   function tick() {
     if (!inTimer() || !data.run || data.run.status!=='running') return;
@@ -459,6 +460,7 @@
       drawCountdown();
       return;
     }
+    prefs.subject='';persistExam();
     data.countdownSeconds=time;
     data.run=null;
     save();drawRoutine();
@@ -508,6 +510,149 @@
   document.addEventListener('visibilitychange',()=>{
     if (!document.hidden) {advance(Date.now());drawRoutine();}
   });
+  const exams = new Map([['국어',80],['수학',100],['영어',70],['한국사',30],
+    ['통합사회',40],['통합과학',40],['직업탐구',40],['제2외국어/한문',30]]);
+  const examKey='focus.exam.v1';
+  let prefs={subject:'',marks:[10],every:0,silent:false};
+  try {
+    const saved=JSON.parse(localStorage.getItem(examKey));
+    if(saved && Array.isArray(saved.marks)) Object.assign(prefs,saved);
+  } catch {}
+  function persistExam(){
+    try {localStorage.setItem(examKey,JSON.stringify(prefs));}
+    catch {app.toast('알림 설정은 이번 창에서만 적용돼.');}
+  }
+  function examName(){
+    return exams.get(prefs.subject)*60===data.countdownSeconds ? prefs.subject : '';
+  }
+  els.timerPanel.querySelector('.timer-type-row').insertAdjacentHTML('afterend',`
+    <style>
+      #examBar{display:flex;align-items:center;gap:8px;margin:12px 0}
+      #examBar select,#examOpts input:not([type=checkbox]),#examBar button,#examTest{
+        font:inherit;font-size:13px;font-weight:650;border:1px solid #ffffff24;border-radius:12px;
+        background:#192130;color:#f3f6ff;padding:11px;min-width:0;color-scheme:dark}
+      #examBar select{flex:1;width:0}
+      #examBar button,#examTest{cursor:pointer;color:#adc4ff;background:#4b71ff22;border-color:#4b71ff66}
+      #examBar button{margin-left:auto;display:flex;align-items:center;gap:7px}
+      #examOpts{text-align:left;color:#b7c5de;font-size:13px;line-height:1.6;margin:8px 0 16px}
+      #examOpts summary{cursor:pointer;padding:5px 0}
+      #examOpts label{display:flex;align-items:center;justify-content:space-between;margin:8px 0;gap:6px}
+      #examOpts input:not([type=checkbox]){width:40%;box-sizing:border-box}
+      #examOpts input[type=checkbox]{accent-color:#4b71ff;width:18px;height:18px}
+      #examHelp{color:#ffabb0;font-size:12px}
+      @keyframes focusSignal{50%{background:#94243a;color:white;box-shadow:inset 0 0 0 3px #ff6877}}
+      .focusSignal{animation:focusSignal 1.2s ease-in-out 5;border-radius:12px}
+      @media(prefers-reduced-motion:reduce){.focusSignal{animation:none;background:#94243a!important;color:white!important}}
+    </style>
+    <div id="examBar">
+      <select id="examPreset" aria-label="2028 수능 과목별 시간"><option value="">직접 설정</option><optgroup label="2028 수능"></optgroup></select>
+      <button type="button" id="examPop"><svg width="17" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="1" width="15" height="13" rx="2"/><path fill="currentColor" d="M8 8h6v4H8z"/></svg>팝업 모드</button>
+    </div>
+    <details id="examOpts"><summary id="examSummary"></summary>
+      <label>남은 시간 (분)<input id="examMarks" placeholder="30, 10, 5"></label>
+      <label>반복 간격 (분)<input type="number" min="0" max="1439" id="examEvery"></label>
+      남은 시간은 쉼표로 구분해. 비우면 꺼져. 반복은 시작부터 계산하고 0이면 꺼져.
+      <label>종료음 끄기<input type="checkbox" id="examMute"></label>
+      <button type="button" id="examTest">빨간 알림 미리보기</button>
+    </details><div id="examHelp" role="status"></div>`);
+  const preset=$('examPreset'), help=$('examHelp');
+  for(const [name,min] of exams) preset.querySelector('optgroup').append(new Option(name+' · '+min+'분',name));
+  $('examMarks').value=prefs.marks.join(', ');
+  $('examEvery').value=prefs.every;
+  $('examMute').checked=prefs.silent;
+  function summary(){
+    $('alarmPanel').hidden=prefs.silent;
+    $('examSummary').textContent=['무음 알림',prefs.marks.length?prefs.marks.join(', ')+'분 전':'',
+      prefs.every?prefs.every+'분마다':'',prefs.silent?'종료 무음':''].filter(Boolean).join(' · ');
+  }
+  summary();
+  $('examOpts').addEventListener('change',()=>{
+    const values=$('examMarks').value.trim().split(/[,\s]+/).filter(Boolean).map(Number);
+    const every=Number($('examEvery').value);
+    if(![...values,every].every(n=>Number.isInteger(n)&&n>=0&&n<1440)||values.includes(0)){
+      help.textContent='1~1439 사이의 정수로 입력해줘. 반복 간격은 0도 가능해.';
+      $('examMarks').value=prefs.marks.join(', ');$('examEvery').value=prefs.every;
+    }else{
+      help.textContent='';
+      prefs.marks=[...new Set(values)].sort((a,b)=>b-a);
+      prefs.every=every;
+    }
+    prefs.silent=$('examMute').checked;
+    persistExam();summary();
+  });
+  preset.onchange=()=>{
+    if(hasLiveRun())return;
+    prefs.subject=preset.value;
+    if(preset.value){data.countdownSeconds=exams.get(preset.value)*60;prefs.silent=true;$('examMute').checked=true;}
+    data.run=null;persistExam();summary();save();drawRoutine();
+  };
+  let mini=null, lastRun, lastIndex, lastElapsed=0, signalUntil=0, signalText='';
+  function signal(msg){
+    signalUntil=Date.now()+6000;signalText=msg;
+    paintMini();
+  }
+  $('examTest').onclick=()=>signal('알림 미리보기');
+  function paintMini(){
+    const v=fullscreenView();
+    if(!v){signalUntil=0;$('focusClock').classList.remove('focusSignal');if(mini&&!mini.closed)mini.close();return;}
+    const flashing=Date.now()<signalUntil;
+    for(const node of [els.clock,els.countdownClock,$('focusOverlay').querySelector('[role=timer]')])
+      node?.classList.toggle('focusSignal',flashing);
+    if(!mini||mini.closed)return;
+    const doc=mini.document;
+    if(!doc.getElementById('digits'))return;
+    doc.body.classList.toggle('focusSignal',flashing);
+    doc.getElementById('digits').textContent=v.clock;
+    doc.getElementById('caption').textContent=flashing?signalText:v.subject+' · '+v.status;
+    doc.getElementById('play').textContent=v.primary;
+  }
+  function checkAlerts(){
+    preset.hidden=inRoutine();preset.disabled=!!hasLiveRun();preset.value=examName();
+    const r=selectedRun();
+    if(r!==lastRun||r?.index!==lastIndex){
+      lastRun=r;lastIndex=r?.index;lastElapsed=r?elapsedInStep():0;
+      signalUntil=0;
+    }
+    if(r?.status==='running'){
+      const elapsed=elapsedInStep(),length=stepMs(r.steps[r.index]);
+      const crossed=ms=>ms>0&&lastElapsed<ms&&ms<=elapsed&&elapsed<length&&elapsed-ms<12000;
+      const gap=prefs.every*60000;
+      const mark=prefs.marks.find(m=>crossed(length-m*60000));
+      if(mark)signal(mark+'분 남음');
+      else if(gap&&crossed(Math.floor(elapsed/gap)*gap))signal(Math.floor(elapsed/60000)+'분 경과');
+      lastElapsed=elapsed;
+    }
+    paintMini();
+  }
+  document.addEventListener('focus:timerchange',checkAlerts);
+  const pop=$('examPop');
+  pop.onclick=async()=>{
+    if(mini&&!mini.closed){mini.focus();return;}
+    help.textContent='';
+    try{
+      if(!window.documentPictureInPicture) throw Error();
+      mini=await window.documentPictureInPicture.requestWindow({width:316,height:166});
+    }catch{
+      mini=window.open('','_blank','popup,width=316,height=175');
+      help.textContent=mini?'일반 창으로 열렸어. 항상 위에 고정하려면 PC Chrome 또는 Edge에서 열어줘.':'팝업을 허용하거나 PC Chrome 또는 Edge에서 열어줘.';
+    }
+    if(!mini)return;
+    prefs.silent=true;$('examMute').checked=true;summary();persistExam();
+    const w=mini,doc=w.document;
+    doc.title='focus. · 실모';
+    doc.head.append($('examBar').previousElementSibling.cloneNode(true));
+    doc.body.innerHTML=`<style>
+      body{margin:0;background:#101522;color:#f7f9ff;display:grid;justify-items:center;align-content:center;height:100dvh;gap:4vh;font:600 min(5vw,9vh) system-ui}
+      #digits{font:700 min(17vw,34vh)/1 ui-monospace,monospace;letter-spacing:-.045em}
+      #caption{max-width:95vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #play{background:#ffffff20;color:inherit;border:1px solid #ffffff26;border-radius:30px;padding:4px 22px;font:inherit;cursor:pointer}
+    </style><span id="caption"></span><strong id="digits" role="timer"></strong><button id="play"></button>`;
+    doc.getElementById('play').onclick=()=>window.FocusRoutines.primaryClick();
+    const pulse=w.setInterval(()=>{if(data.run?.status==='running')tick();else if(signalUntil&&Date.now()>=signalUntil){signalUntil=0;paintMini();}},250);
+    w.addEventListener('pagehide',()=>{w.clearInterval(pulse);if(mini===w)mini=null;},{once:true});
+    paintMini();
+  };
+  window.setInterval(()=>{if(signalUntil&&Date.now()>=signalUntil){signalUntil=0;paintMini();}},300);
   load();
   if (data.mode==='timer' && C.timerStatus(app.getState())!=='IDLE') {
     if (data.run?.status==='running') {
@@ -539,5 +684,5 @@
     }
   };
   drawPicker();drawRoutine();
-  window.setInterval(tick,350);
+  window.setInterval(()=>{if(!mini||mini.closed)tick();},350);
 })();
