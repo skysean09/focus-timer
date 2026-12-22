@@ -97,7 +97,7 @@
                 <label>초<input id="countdownSeconds" type="number" inputmode="numeric" min="0" max="59" step="1" value="0" /></label>
               </div>
               <div id="countdownClock" class="routine-clock" role="timer" aria-label="남은 시간">00:25:00</div>
-              <p id="countdownStatus" class="countdown-status" role="status">시간을 설정하고 시작해줘.</p>
+              <p id="countdownStatus" class="countdown-status" role="status">시간을 설정하고 시작해 주세요.</p>
               <div class="routine-actions countdown-actions">
                 <button id="countdownStartPause" type="button" class="button button-primary">타이머 시작</button>
                 <button id="countdownReset" type="button" class="button button-outline" disabled>초기화</button>
@@ -116,10 +116,10 @@
                 </div>
               </div>
             <div class="routine-live">
-              <div id="routineStepTag" class="routine-step-tag">루틴을 선택해줘</div>
+              <div id="routineStepTag" class="routine-step-tag">루틴을 선택해 주세요</div>
               <strong id="routineStepName" class="routine-step-name">—</strong>
               <div id="routineClock" class="routine-clock" role="timer" aria-label="현재 단계 남은 시간">00:00:00</div>
-              <p id="routineProgress" class="routine-progress" aria-live="off">시작할 루틴을 골라줘.</p>
+              <p id="routineProgress" class="routine-progress" aria-live="off">시작할 루틴을 선택해 주세요.</p>
               <details class="routine-details">
                 <summary>전체 단계 보기</summary>
                 <div id="routineSteps" class="routine-steps"></div>
@@ -130,7 +130,7 @@
                 <button id="routineStop" class="button button-finish" type="button" disabled>종료</button>
               </div>
             </div>
-            <p class="routine-disclaimer">루틴은 시간표 연습용 카운트다운이야. 기존 순공 기록은 자동으로 수정하지 않아.</p>
+            <p class="routine-disclaimer">루틴은 시간표 연습용 카운트다운입니다. 기존 순공 기록은 자동으로 수정하지 않습니다.</p>
             </section>
           <div class="alarm-panel" id="alarmPanel">
             <div class="alarm-top">
@@ -145,8 +145,8 @@
                 <button id="alarmTest" class="alarm-test-btn" type="button" disabled>소리 테스트</button>
                 <span class="alarm-sound-note">휴대폰·노트북의 현재 출력 장치로 재생돼</span>
               </div>
-              <p id="alarmStatus" class="alarm-status" role="status" aria-live="polite">알람 ON이면 타이머가 끝날 때 소리로 알려줘.</p>
-              <p class="alarm-warning">브라우저가 백그라운드에 있거나 소리 재생이 제한되면 알람이 지연될 수 있어.</p>
+              <p id="alarmStatus" class="alarm-status" role="status" aria-live="polite">알람을 켜면 타이머가 끝날 때 소리로 알려드립니다.</p>
+              <p class="alarm-warning">브라우저가 백그라운드에 있거나 소리 재생이 제한되면 알람이 지연될 수 있습니다.</p>
             </div>
           </div>
           </section>
@@ -163,7 +163,7 @@
             <button class="button button-primary" id="mainAction" type="button"><svg class="icon"><use id="mainIcon" href="#i-play" /></svg><span id="mainActionLabel">집중 시작</span></button>
             <button class="button button-finish" id="finishAction" type="button" disabled><svg class="icon"><use href="#i-check" /></svg>종료 · 저장</button>
           </div>
-          <div class="timer-toolbar"><button id="resetAction" class="reset-btn" type="button" disabled><svg class="icon"><use href="#i-close" /></svg>현재 세션 초기화</button><span id="sessionHint">아직 시작하지 않았어.</span></div>
+          <div class="timer-toolbar"><button id="resetAction" class="reset-btn" type="button" disabled><svg class="icon"><use href="#i-close" /></svg>현재 세션 초기화</button><span id="sessionHint">아직 시작하지 않았습니다.</span></div>
 
           <div class="subjects-section">
             <div class="divider"></div>
@@ -189,18 +189,18 @@
           </div>
           <div class="heatmap-grid" id="heatmap" aria-label="최근 28일 전체 과목 학습 시간"></div>
           <div class="legend"><span>적게</span><div class="legend-swatch" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><span>많이</span></div>
-          <p class="heatmap-foot" id="heatmapFoot">전체 과목의 공부 기록을 표시해.</p>
+          <p class="heatmap-foot" id="heatmapFoot">전체 과목의 공부 기록을 표시합니다.</p>
         </section>
         <section class="card recent-card" aria-labelledby="recentTitle">
           <div class="side-title-row"><div class="title-group"><svg class="icon section-icon"><use href="#i-history" /></svg><h2 id="recentTitle">최근 학습 내역</h2></div><span class="subtle-count" id="recentCount">0개</span></div>
-          <div id="recentList" class="recent-list"><div class="empty-list"><svg class="icon"><use href="#i-book" /></svg><strong>아직 공부 기록이 없어.</strong><span>첫 세션을 끝내면 이곳에 기록이 생겨.</span></div></div>
+          <div id="recentList" class="recent-list"><div class="empty-list"><svg class="icon"><use href="#i-book" /></svg><strong>아직 공부 기록이 없습니다.</strong><span>첫 세션을 끝내면 이곳에 기록이 표시됩니다.</span></div></div>
         </section>
       </aside>
     </main>
 
     <!-- M02: completed learning history; all values come from shared core state. -->
     <section id="history" class="m02-page" aria-labelledby="historyTitle" hidden>
-      <div class="m02-heading"><div><span class="m02-overline">HISTORY</span><h2 id="historyTitle">학습 기록</h2><p>공부한 시간을 확인하고 필요한 기록을 고쳐.</p></div>
+      <div class="m02-heading"><div><span class="m02-overline">HISTORY</span><h2 id="historyTitle">학습 기록</h2><p>공부 시간을 확인하고 필요한 기록을 수정해 주세요.</p></div>
         <button type="button" class="button button-primary" id="addRecord">+ 기록 직접 추가</button></div>
       <section class="card m02-panel">
         <div class="filter-bar">
@@ -217,7 +217,7 @@
 
     <!-- M02 insights: all charts built from the same study intervals as M01. -->
     <section id="insights" class="m02-page" aria-labelledby="insightsTitle" hidden>
-      <div class="m02-heading"><div><span class="m02-overline">INSIGHTS</span><h2 id="insightsTitle">학습 통계</h2><p>기록을 바탕으로 학습 패턴을 확인해.</p></div>
+      <div class="m02-heading"><div><span class="m02-overline">INSIGHTS</span><h2 id="insightsTitle">학습 통계</h2><p>기록을 바탕으로 학습 패턴을 확인해 주세요.</p></div>
         <div class="range-tabs" role="group" aria-label="통계 기간"><button type="button" data-mode="day">일</button><button type="button" data-mode="week">주</button><button type="button" data-mode="month" class="active">월</button><button type="button" data-mode="year">년</button></div></div>
       <div class="insight-summary">
         <article class="card insight-stat"><span>선택 기간 순공</span><strong id="insightTotal">0h 00m</strong><small>실제 측정한 시간의 합계</small></article>
@@ -228,7 +228,7 @@
         <section class="card insight-panel"><div class="insight-head"><div><h3>공부 시간 추이</h3><p id="trendDescription">이번 달 날짜별 순공 시간</p></div><span class="chart-dot blue-dot"></span></div><div id="trendChart" class="bar-chart"></div></section>
         <section class="card insight-panel"><div class="insight-head"><div><h3>과목별 학습량</h3><p>선택한 기간의 공부 시간 분포</p></div><span class="chart-dot green-dot"></span></div><div id="subjectBreakdown" class="subject-breakdown"></div></section>
         <section class="card insight-panel"><div class="insight-head"><div><h3>요일별 평균</h3><p>최근 56일 · 요일당 평균 순공</p></div><span class="chart-dot yellow-dot"></span></div><div id="weekdayChart" class="bar-chart weekday-chart"></div></section>
-        <section class="card insight-panel annual-panel"><div class="insight-head"><div><h3>365일 집중 잔디</h3><p>오늘까지 최근 365일 · 실제 기록만 표시</p></div><span class="chart-dot green-dot"></span></div><div class="year-heatmap-wrap"><div id="annualHeatmap" class="year-heatmap"></div></div><p class="muted-foot">빈칸은 기록이 없는 날이야. 공부 시간이 길수록 초록색이 진해져.</p></section>
+        <section class="card insight-panel annual-panel"><div class="insight-head"><div><h3>365일 집중 잔디</h3><p>오늘까지 최근 365일 · 실제 기록만 표시</p></div><span class="chart-dot green-dot"></span></div><div class="year-heatmap-wrap"><div id="annualHeatmap" class="year-heatmap"></div></div><p class="muted-foot">빈칸은 기록이 없는 날입니다. 공부 시간이 길수록 초록색이 진해집니다.</p></section>
       </div>
     </section>
 
@@ -238,7 +238,7 @@
       <a class="nav-item" href="#insights"><svg class="icon"><use href="#i-graph" /></svg>통계</a>
       <button class="nav-item" id="bottomSettings" type="button"><svg class="icon"><use href="#i-settings" /></svg>설정</button>
     </nav>
-    <footer class="page-footer"><span>focus. · v0.2.21 / M02</span><span>네 공부 기록은 이 브라우저에만 저장돼.</span></footer>
+    <footer class="page-footer"><span>focus. · v0.2.22 / M02</span><span>공부 기록은 이 브라우저에만 저장됩니다.</span></footer>
   </div>
 </div>
 
@@ -269,9 +269,9 @@
 <dialog id="settingsDialog" aria-labelledby="settingsHeading" class="settings-dialog">
   <div class="modal-content">
     <div class="modal-heading"><div><div class="modal-eyebrow">PREFERENCES</div><h2 id="settingsHeading">설정</h2></div><button id="settingsClose" type="button" class="modal-close" aria-label="설정 닫기">✕</button></div>
-    <div class="settings-block"><div class="setting-header"><h3>과목 관리</h3><p>이름을 바꾸거나 새 과목을 만들 수 있어.</p></div><div id="subjectManager" class="subject-manager"></div><form id="subjectAddForm" class="subject-add-form"><label class="sr-only" for="newSubjectInput">추가할 과목 이름</label><input id="newSubjectInput" type="text" maxlength="20" autocomplete="off" placeholder="새 과목 이름 (최대 20자)" /><button class="button button-outline" type="submit">+ 추가</button></form></div>
+    <div class="settings-block"><div class="setting-header"><h3>과목 관리</h3><p>이름을 바꾸거나 새 과목을 만들 수 있습니다.</p></div><div id="subjectManager" class="subject-manager"></div><form id="subjectAddForm" class="subject-add-form"><label class="sr-only" for="newSubjectInput">추가할 과목 이름</label><input id="newSubjectInput" type="text" maxlength="20" autocomplete="off" placeholder="새 과목 이름 (최대 20자)" /><button class="button button-outline" type="submit">+ 추가</button></form></div>
     <div class="settings-block">
-      <div class="setting-header"><h3>화면 효과</h3><p>기존 다크 모드와 RGB 글라스 모드 중 선택할 수 있어.</p></div>
+      <div class="setting-header"><h3>화면 효과</h3><p>기존 다크 모드와 RGB 글라스 모드 중 선택할 수 있습니다.</p></div>
       <label class="glass-setting-row" for="rgbGlassToggle">
         <span class="glass-setting-preview" aria-hidden="true"><span class="glass-setting-preview-pane"></span></span>
         <span class="glass-setting-description"><strong>RGB 글라스</strong><small id="rgbGlassDescription">12초마다 퍼지고 사라지는 은은한 RGB 조명</small></span>
@@ -281,8 +281,8 @@
         </span>
       </label>
     </div>
-    <div class="settings-block"><div class="setting-header"><h3>집중 목표</h3><p>하루 기본 목표 5시간 · 변경 기능은 M03에서 제공해.</p></div><div class="setting-info"><span class="status-dot blue"></span>오늘의 진행바는 5시간 기준으로 계산돼.</div></div>
-    <div class="settings-block"><div class="setting-header"><h3>데이터와 개인정보</h3><p>로그인이나 서버 없이 현재 브라우저에서만 작동해.</p></div><div class="privacy-warning"><svg class="icon"><use href="#i-info" /></svg><span>브라우저 데이터를 지우거나 시크릿 모드에서 사용하면 기록이 사라질 수 있어. 다른 기기와 동기화되지 않아.</span></div></div>
+    <div class="settings-block"><div class="setting-header"><h3>집중 목표</h3><p>하루 기본 목표 5시간 · 변경 기능은 M03에서 제공합니다.</p></div><div class="setting-info"><span class="status-dot blue"></span>오늘의 진행바는 5시간 기준으로 계산됩니다.</div></div>
+    <div class="settings-block"><div class="setting-header"><h3>데이터와 개인정보</h3><p>로그인이나 서버 없이 현재 브라우저에서만 작동합니다.</p></div><div class="privacy-warning"><svg class="icon"><use href="#i-info" /></svg><span>브라우저 데이터를 지우거나 시크릿 모드에서 사용하면 기록이 사라질 수 있습니다. 다른 기기와 동기화되지 않습니다.</span></div></div>
     <div class="settings-foot"><span>focus. v0.2.20 · M02</span><button id="settingsDone" type="button" class="button button-primary">완료</button></div>
   </div>
 </dialog>
@@ -293,7 +293,7 @@
     <label class="routine-name-label" for="routineName">루틴 이름<input id="routineName" maxlength="36" required placeholder="예: 나만의 수능 연습 루틴" /></label>
     <div class="routine-editor-heading"><strong>순서대로 실행할 단계</strong><button id="routineAddStep" type="button" class="tiny-button">+ 단계 추가</button></div>
     <div id="routineEditorSteps" class="routine-editor-steps"></div>
-    <p class="routine-note">공부·휴식 시간을 순서대로 입력해. 단계별 알람은 아래에서 따로 켜고 끌 수 있어. 실제 수능 시간표는 직접 확인해서 맞춰줘.</p>
+    <p class="routine-note">공부·휴식 시간을 순서대로 입력해 주세요. 단계별 알람은 아래에서 따로 켜고 끌 수 있습니다. 실제 수능 시간표에 맞게 조정해 주세요.</p>
     <p id="routineError" class="form-error" role="alert" hidden></p>
     <div class="record-actions"><button id="routineCancel" type="button" class="button button-outline">취소</button><button type="submit" class="button button-primary">루틴 저장</button></div>
   </form>
@@ -302,7 +302,7 @@
 <dialog id="recordDialog" class="settings-dialog" aria-labelledby="recordDialogTitle">
   <form id="recordForm" class="modal-content record-modal" novalidate>
     <div class="modal-heading"><div><div class="modal-eyebrow">STUDY RECORD</div><h2 id="recordDialogTitle">공부 기록 추가</h2></div><button type="button" id="recordClose" class="modal-close" aria-label="닫기">✕</button></div>
-    <p class="record-note">공부한 시간대와 휴식 시간을 입력해줘. 순공은 자동 계산돼.</p>
+    <p class="record-note">공부한 시간대와 휴식 시간을 입력해 주세요. 순공은 자동 계산됩니다.</p>
     <div class="record-fields">
       <label>과목<select id="recordSubject" required></select></label>
       <label>시작 시각<input type="datetime-local" id="recordStart" step="0.001" required /></label>
@@ -311,24 +311,24 @@
     </div>
     <div class="record-estimate">순공 시간 <strong id="recordNet">0h 00m</strong></div>
     <p id="recordError" class="form-error" role="alert" hidden></p>
-    <div class="privacy-warning"><svg class="icon"><use href="#i-info" /></svg><span>시간대를 수정하면 실제 일시정지 구간은 알 수 없으므로 휴식을 끝부분에 배정해 계산해. 과목만 수정할 경우 기존 구간은 그대로 유지돼.</span></div>
+    <div class="privacy-warning"><svg class="icon"><use href="#i-info" /></svg><span>시간대를 수정하면 실제 일시정지 구간은 알 수 없으므로 휴식을 끝부분에 배정해 계산합니다. 과목만 수정할 경우 기존 구간은 그대로 유지됩니다.</span></div>
     <div class="record-actions"><button type="button" id="recordCancel" class="button button-outline">취소</button><button type="submit" id="recordSave" class="button button-primary">기록 저장</button></div>
   </form>
 </dialog>
 
 <dialog id="confirmDialog" class="confirm-dialog" aria-labelledby="confirmHeading" aria-describedby="confirmDescription">
-  <div class="confirm-body"><div class="warning-symbol">!</div><h2 id="confirmHeading">정말 초기화할까?</h2><p id="confirmDescription"></p><div class="confirm-buttons"><button id="confirmCancel" type="button" class="button button-outline">취소</button><button id="confirmAccept" type="button" class="button button-danger">초기화</button></div></div>
+  <div class="confirm-body"><div class="warning-symbol">!</div><h2 id="confirmHeading">정말 초기화하시겠습니까?</h2><p id="confirmDescription"></p><div class="confirm-buttons"><button id="confirmCancel" type="button" class="button button-outline">취소</button><button id="confirmAccept" type="button" class="button button-danger">초기화</button></div></div>
 </dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="src/core.js" defer></script>
-<script src="src/app.js?v=0.2.14" defer></script>
-<script src="src/metrics.js" defer></script>
-<script src="src/m02.js" defer></script>
+<script src="src/core.js?v=0.2.22" defer></script>
+<script src="src/app.js?v=0.2.22" defer></script>
+<script src="src/metrics.js?v=0.2.22" defer></script>
+<script src="src/m02.js?v=0.2.22" defer></script>
 <script src="src/focus-mode.js?v=0.2.18" defer></script>
 <script src="src/screen-awake.js?v=0.2.17" defer></script>
 <script src="src/glass-mode.js?v=0.2.13" defer></script>
-<script src="src/timer-alarm.js?v=0.2.20" defer></script>
-<script src="src/timer-routines.js?v=0.2.21" defer></script>
+<script src="src/timer-alarm.js?v=0.2.22" defer></script>
+<script src="src/timer-routines.js?v=0.2.22" defer></script>
 </body>
 </html>
