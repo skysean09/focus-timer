@@ -58,7 +58,7 @@
     options.hidden=!prefs.enabled;
     testButton.disabled=!prefs.enabled;
     status.textContent=prefs.enabled?
-      '알람 켜짐 · 타이머가 끝나면 현재 출력 장치로 재생돼.':'알람 꺼짐';
+      '알람 켜짐 · 타이머가 끝나면 현재 출력 장치로 재생됩니다.':'알람 꺼짐';
   }
   async function ensureAudio() {
     if (!AudioContextCtor) return null;
@@ -101,9 +101,9 @@
   async function notifyRoutine(label,stepAlarm){
     if (!stepAlarm || !prefs.enabled) return;
     if (!(await playSafeSound())) {
-      status.textContent='알람 소리가 브라우저에서 차단됐어. 소리 테스트를 눌러 확인해줘.';
+      status.textContent='알람 소리가 브라우저에서 차단되었습니다. 소리 테스트를 눌러 확인해 주세요.';
       // Do not interrupt the immersive clock or auto-advance with a toast.
-      if ($('focusOverlay')?.hidden) app.toast(label+' 완료 · 알람 소리 재생이 차단됐어.');
+      if ($('focusOverlay')?.hidden) app.toast(label+' 완료 · 알람 소리 재생이 차단되었습니다.');
     }
   }
   toggle.addEventListener('change',()=>{
@@ -125,7 +125,7 @@
   },{passive:true});
   testButton.addEventListener('click',async()=>{
     if (!(await playSafeSound())) {
-      status.textContent='알람 소리가 차단됐어. 기기 볼륨과 브라우저 재생 권한을 확인해줘.';
+      status.textContent='알람 소리가 차단되었습니다. 기기 볼륨과 브라우저 재생 권한을 확인해 주세요.';
     }
   });
   window.addEventListener('pagehide',()=>fallback.pause());
