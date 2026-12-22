@@ -66,10 +66,10 @@
     if (!store || fatalStorageProblem) return;
     if (isOwner()) {
       try { store.setItem(LEASE_KEY, JSON.stringify({ id: tabId, updatedAt: getNow() })); }
-      catch (error) { showNotice('저장소에 접근할 수 없어', '저장 공간 문제로 다른 탭 충돌을 막을 수 없어. 저장소 권한을 확인해줘.', true); readOnly = true; }
+      catch (error) { showNotice('저장소에 접근할 수 없어', '저장 공간 문제로 다른 탭 충돌을 막을 수 없습니다. 저장소 권한을 확인해 주세요.', true); readOnly = true; }
     } else if (!readOnly) {
       readOnly = true;
-      showNotice('다른 탭에서 실행 중', '동시에 여러 탭에서 시간을 기록하면 데이터가 충돌할 수 있어. 다른 탭을 닫고 다시 연결해줘.', true);
+      showNotice('다른 탭에서 실행 중', '동시에 여러 탭에서 시간을 기록하면 데이터가 충돌할 수 있습니다. 다른 탭을 닫고 다시 연결해 주세요.', true);
       renderControls();
     }
   }
@@ -108,9 +108,9 @@
           const migrated = C.migrateLegacy(JSON.parse(previous), createId);
           state = migrated.state;
           store.setItem(C.STORAGE_KEY, JSON.stringify(state));
-          if (migrated.imported) toast(`기존 공부 기록 ${migrated.imported}개를 가져왔어.`);
+          if (migrated.imported) toast(`기존 공부 기록 ${migrated.imported}개를 가져왔습니다.`);
           if (state.legacyDraftNotMigrated) {
-            showNotice('이전 임시 세션은 옮기지 않았어', '구버전의 일시정지 정보는 정확하지 않아 완료 기록만 옮겼어. 원본 저장 정보는 그대로 남아 있어.', false);
+            showNotice('이전 임시 세션은 옮기지 않았어', '구버전의 일시정지 정보는 정확하지 않아 완료 기록만 옮겼습니다. 원본 저장 정보는 그대로 남아 있습니다.', false);
           }
         } else {
           state = C.createDefaultState();
@@ -118,14 +118,14 @@
         }
       }
       if (readOnly) {
-        showNotice('다른 탭에서 사용 중', '이 탭은 읽기 전용이야. 다른 focus. 탭을 닫고 다시 연결해줘.', true);
+        showNotice('다른 탭에서 사용 중', '이 탭은 읽기 전용입니다. 다른 focus. 탭을 닫고 다시 연결해 주세요.', true);
       }
     } catch (error) {
       fatalStorageProblem = true;
       readOnly = true;
       console.error('focus. storage startup:', error);
       showNotice('공부 기록을 안전하게 불러오지 못했어',
-        '기존 저장소를 임의 초기화하거나 덮어쓰지 않았어. 브라우저 저장 권한·데이터 형식을 확인해줘. 상세: ' + error.message, true);
+        '기존 저장소를 임의 초기화하거나 덮어쓰지 않았습니다. 브라우저 저장 권한·데이터 형식을 확인해 주세요. 상세: ' + error.message, true);
     }
     renderAll();
     setInterval(() => {
@@ -157,13 +157,13 @@
     if (event.key === LEASE_KEY) {
       if (!isOwner()) {
         readOnly = true;
-        showNotice('다른 탭에서 실행 중', '여기서는 실수로 기록을 덮어쓰지 않도록 조작을 잠갔어. 다른 탭을 닫은 뒤 다시 연결해줘.', true);
+        showNotice('다른 탭에서 실행 중', '여기서는 실수로 기록을 덮어쓰지 않도록 조작을 잠갔습니다. 다른 탭을 닫은 뒤 다시 연결해 주세요.', true);
         renderControls();
       }
     } else if (event.key === C.STORAGE_KEY) {
       if (!event.newValue) {
         readOnly = true;
-        showNotice('저장 데이터가 외부에서 변경됐어', '다른 탭이나 확장 프로그램에서 저장 정보가 바뀐 것 같아. 데이터 손실을 막기 위해 조작을 멈췄어.', true);
+        showNotice('저장 데이터가 외부에서 변경됐어', '다른 탭이나 확장 프로그램에서 저장 정보가 변경된 것으로 보입니다. 데이터 손실을 막기 위해 조작을 멈췄습니다.', true);
         renderControls();
         return;
       }
@@ -174,13 +174,13 @@
           renderAll();
           if (!readOnly) {
             readOnly = true;
-            showNotice('다른 탭의 수정 사항을 감지했어', '기존 기록 충돌을 방지하려고 잠시 조작을 잠갔어. 다른 탭을 닫고 다시 연결해줘.', true);
+            showNotice('다른 탭의 수정 사항을 감지했어', '기존 기록 충돌을 방지하려고 잠시 조작을 잠갔습니다. 다른 탭을 닫고 다시 연결해 주세요.', true);
             renderControls();
           }
         }
       } catch (error) {
         readOnly = true;
-        showNotice('저장 데이터 형식이 잘못됐어', '이 탭에서는 기존 정보를 덮어쓰지 않았어. 상세: ' + error.message, true);
+        showNotice('저장 데이터 형식이 잘못됐어', '이 탭에서는 기존 정보를 덮어쓰지 않았습니다. 상세: ' + error.message, true);
         renderControls();
       }
     }
@@ -194,15 +194,15 @@
     try {
       const raw = store.getItem(C.STORAGE_KEY);
       if (raw) state = C.validateState(JSON.parse(raw));
-      else if (fatalStorageProblem) throw new Error('기존 데이터를 찾을 수 없어. 안전을 위해 새 데이터로 덮어쓰지 않을게.');
+      else if (fatalStorageProblem) throw new Error('기존 데이터를 찾을 수 없습니다. 안전을 위해 새 데이터로 덮어쓰지 않습니다.');
       else state = C.createDefaultState();
-      if (!claimLease()) throw new Error('다른 탭에서 focus.가 사용 중이야. 해당 탭을 닫고 다시 눌러줘.');
+      if (!claimLease()) throw new Error('다른 탭에서 focus.가 사용 중입니다. 해당 탭을 닫고 다시 눌러 주세요.');
       if (!raw) store.setItem(C.STORAGE_KEY, JSON.stringify(state));
       fatalStorageProblem = false;
       readOnly = false;
       clearNotice();
       renderAll();
-      toast('저장소 연결을 확인했어.');
+      toast('저장소 연결을 확인했습니다.');
     } catch (error) {
       readOnly = true;
       showNotice('저장소 재연결에 실패했어', error.message, true);
@@ -212,24 +212,24 @@
 
   function commitAction(type, data = {}) {
     if (fatalStorageProblem || readOnly || !store) {
-      toast('현재는 읽기 전용이야. 저장소 안내를 확인해줘.');
+      toast('현재는 읽기 전용입니다. 저장소 안내를 확인해 주세요.');
       return;
     }
     if (!isOwner()) {
       readOnly = true;
-      showNotice('다른 탭에서 사용 중', '다른 탭과 동시에 수정하지 않도록 잠갔어.', true);
+      showNotice('다른 탭에서 사용 중', '다른 탭과 동시에 수정하지 않도록 잠갔습니다.', true);
       renderControls();
       return;
     }
     try {
       const persistedRaw = store.getItem(C.STORAGE_KEY);
-      if (!persistedRaw) throw new Error('저장된 상태를 찾을 수 없어.');
+      if (!persistedRaw) throw new Error('저장된 상태를 찾을 수 없습니다.');
       const persisted = C.validateState(JSON.parse(persistedRaw));
       if (persisted.revision !== state.revision) {
         state = persisted;
         readOnly = true;
         renderAll();
-        throw new Error('다른 탭에서 기록이 변경됐어. 내용을 다시 확인해줘.');
+        throw new Error('다른 탭에서 기록이 변경되었습니다. 내용을 다시 확인해 주세요.');
       }
       const result = C.action(state, type, data, getNow(), createId);
       if (!result.changed) return;
@@ -242,7 +242,7 @@
     } catch (error) {
       console.error('focus. action failed:', error);
       if (/저장|storage|quota|version|버전|탭/i.test(error.message)) {
-        showNotice('변경 사항을 저장하지 못했어', '기록은 덮어쓰지 않았어. 저장 공간을 확인한 뒤 다시 시도해줘. ' + error.message, true);
+        showNotice('변경 사항을 저장하지 못했어', '기록은 덮어쓰지 않았습니다. 저장 공간을 확인한 뒤 다시 시도해 주세요. ' + error.message, true);
       } else {
         toast(error.message);
       }
@@ -284,7 +284,7 @@
     ui.resetAction.disabled = !canWrite || status === 'IDLE';
     ui.mainAction.style.background = status === 'RUNNING' ? 'var(--yellow)' : 'var(--blue)';
     ui.mainAction.style.color = status === 'RUNNING' ? '#111318' : '#fff';
-    ui.sessionHint.textContent = status === 'RUNNING' ? '집중 중에는 시간이 계속 흘러가.' : status === 'PAUSED' ? '휴식 시간은 순공에서 제외돼.' : '시작하면 자동으로 저장돼.';
+    ui.sessionHint.textContent = status === 'RUNNING' ? '집중 중에는 시간이 계속 흐릅니다.' : status === 'PAUSED' ? '휴식 시간은 순공에서 제외됩니다.' : '시작하면 자동으로 저장됩니다.';
   }
 
   function renderSubjects() {
@@ -366,8 +366,8 @@
     const labelPrefix = selected ? selected.name : '전체 과목';
     ui.heatmap.setAttribute('aria-label', `최근 28일 ${labelPrefix} 학습 시간`);
     ui.heatmapFoot.textContent = selected
-      ? `${selected.name} 공부 기록만 표시해.`
-      : '전체 과목의 공부 기록을 표시해.';
+      ? `${selected.name} 공부 기록만 표시합니다.`
+      : '전체 과목의 공부 기록을 표시합니다.';
 
     ui.heatmap.replaceChildren();
     const thresholds = [0, 30 * 60000, 90 * 60000, 180 * 60000, 300 * 60000];
@@ -392,8 +392,8 @@
     ui.recentCount.textContent = `${recent.length}개`;
     if (!recent.length) {
       const empty = makeTextElement('div', 'empty-list', '');
-      empty.append(makeIcon('i-book'), makeTextElement('strong', '', '아직 공부 기록이 없어.'),
-        makeTextElement('span', '', '첫 세션을 끝내면 이곳에 기록이 생겨.'));
+      empty.append(makeIcon('i-book'), makeTextElement('strong', '', '아직 공부 기록이 없습니다.'),
+        makeTextElement('span', '', '첫 세션을 끝내면 이곳에 기록이 표시됩니다.'));
       ui.recentList.appendChild(empty);
       return;
     }
@@ -415,8 +415,8 @@
       deleteButton.disabled = readOnly || fatalStorageProblem || !isOwner();
       deleteButton.setAttribute('aria-label', `${name} ${date} ${duration} 학습 기록 삭제`);
       deleteButton.addEventListener('click', () => openConfirm({
-        title: '이 학습 기록을 삭제할까?',
-        description: `${name} · ${date} · ${duration} 기록을 삭제해. 삭제하면 통계에서도 제외되고 되돌릴 수 없어.`,
+        title: '이 학습 기록을 삭제하시겠습니까?',
+        description: `${name} · ${date} · ${duration} 기록을 삭제합니다. 삭제하면 통계에서도 제외되고 되돌릴 수 없습니다.`,
         actionLabel: '기록 삭제',
         onAccept: () => commitAction('DELETE_RECORD', { id: entry.id })
       }));
@@ -445,8 +445,8 @@
       const delBtn = makeTextElement('button', 'delete-subject', '삭제');
       delBtn.type = 'button';delBtn.disabled = readOnly || state.subjects.filter(s => s.active).length <= 1;
       delBtn.addEventListener('click', () => openConfirm({
-        title: `${subject.name} 과목을 삭제할까?`,
-        description: '과목 선택 목록에서만 사라져. 과거 공부 기록은 계속 남아 있어.',
+        title: `${subject.name} 과목을 삭제하시겠습니까?`,
+        description: '과목 선택 목록에서만 사라집니다. 과거 공부 기록은 계속 남아 있습니다.',
         actionLabel: '과목 삭제',
         onAccept: () => { commitAction('REMOVE_SUBJECT', { subjectId: subject.id }); renderSubjectManager(); }
       }));
@@ -498,7 +498,7 @@
     if (!state.draftSession) return;
     const subject = C.displaySubjectName(state, state.draftSession);
     const elapsed = C.formatTimer(C.currentElapsed(state));
-    openConfirm({ title: '현재 세션을 초기화할까?', description: `현재 진행 중인 ${subject} ${elapsed}의 순공 기록을 저장하지 않고 초기화할까? 이 작업은 되돌릴 수 없어.`,
+    openConfirm({ title: '현재 세션을 초기화하시겠습니까?', description: `현재 진행 중인 ${subject} ${elapsed}의 순공 기록을 저장하지 않고 초기화하시겠습니까? 이 작업은 되돌릴 수 없습니다.`,
       actionLabel: '저장하지 않고 초기화', onAccept: () => commitAction('RESET') });
   });
   ui.confirmCancel.addEventListener('click', () => { ui.confirmDialog.close(); confirmation = null; });
