@@ -88,7 +88,7 @@
     const args = filterArgs();
     el.customRange.hidden = el.historyRange.value !== 'custom';
     if (args.from && args.to && args.from > args.to) {
-      el.historyList.replaceChildren(child('div', 'm02-empty', '시작일이 종료일보다 늦어. 날짜를 다시 선택해줘.'));
+      el.historyList.replaceChildren(child('div', 'm02-empty', '시작일이 종료일보다 늦습니다. 날짜를 다시 선택해 주세요.'));
       el.historyCount.textContent = '기간 설정 확인'; el.historySum.textContent = '';
       el.deleteFiltered.disabled = true;
       return;
@@ -105,7 +105,7 @@
     el.historyNext.disabled = history.page >= maxPage;
     el.historyList.replaceChildren();
     if (!rows.length) {
-      el.historyList.append(child('div', 'm02-empty', '이 기간에 저장된 공부 기록이 없어. 과목·날짜 필터를 확인하거나 기록을 추가해봐.'));
+      el.historyList.append(child('div', 'm02-empty', '이 기간에 저장된 공부 기록이 없습니다. 과목·날짜 필터를 확인하거나 기록을 추가해 보세요.'));
       return;
     }
     rows.slice((history.page - 1) * history.pageSize, history.page * history.pageSize).forEach(session => {
@@ -128,15 +128,15 @@
   }
 
   function confirmDelete(session) {
-    app.confirm({ title:'이 기록을 삭제할까?',description:`${C.displaySubjectName(app.getState(),session)} ${msLabel(C.durationOfSegments(session.activeSegments))} 기록을 삭제해. 되돌릴 수 없어.`,actionLabel:'기록 삭제',
+    app.confirm({ title:'이 기록을 삭제하시겠습니까?',description:`${C.displaySubjectName(app.getState(),session)} ${msLabel(C.durationOfSegments(session.activeSegments))} 기록을 삭제합니다. 되돌릴 수 없습니다.`,actionLabel:'기록 삭제',
       onAccept:()=>app.commitAction('DELETE_RECORD',{id:session.id}) });
   }
 
   function confirmDeleteFiltered() {
     const ids = currentRows().map(s=>s.id);
     if (!ids.length) return;
-    app.confirm({title:`조회된 ${ids.length}개 기록을 삭제할까?`,description:'현재 필터에 해당하는 기록만 삭제해. 이 작업은 되돌릴 수 없어. 첫 번째 확인이야.',actionLabel:'다음 확인',
-      onAccept:()=>app.confirm({title:'정말 모두 삭제할까?',description:`마지막 확인이야. 현재 조회된 ${ids.length}개 학습 기록을 영구 삭제해.`,actionLabel:'최종 삭제',onAccept:()=>app.commitAction('DELETE_RECORDS',{ids})})});
+    app.confirm({title:`조회된 ${ids.length}개 기록을 삭제하시겠습니까?`,description:'현재 필터에 해당하는 기록만 삭제합니다. 이 작업은 되돌릴 수 없습니다. 첫 번째 확인입니다.',actionLabel:'다음 확인',
+      onAccept:()=>app.confirm({title:'정말 모두 삭제하시겠습니까?',description:`마지막 확인입니다. 현재 조회된 ${ids.length}개 학습 기록을 영구 삭제합니다.`,actionLabel:'최종 삭제',onAccept:()=>app.commitAction('DELETE_RECORDS',{ids})})});
   }
 
   function renderRecordSubjects(selectedId) {
@@ -150,7 +150,7 @@
   }
 
   function openRecord(session = null) {
-    if (!app.canWrite()) { app.toast('지금은 기록을 수정할 수 없어.'); return; }
+    if (!app.canWrite()) { app.toast('지금은 기록을 수정할 수 없습니다.'); return; }
     editingId=session?.id || null;
     el.recordTitle.textContent=session ? '공부 기록 수정' : '공부 기록 추가';
     el.recordSave.textContent=session ? '수정 저장' : '기록 추가';
@@ -201,7 +201,7 @@
   function renderBarChart(target, data, color, compact = false) {
     target.replaceChildren();
     const max=Math.max(1,...data.map(d=>d.durationMs));
-    if (data.every(d=>d.durationMs===0)) {target.append(child('div','m02-empty','이 기간에는 학습 기록이 없어.'));return;}
+    if (data.every(d=>d.durationMs===0)) {target.append(child('div','m02-empty','이 기간에는 학습 기록이 없습니다.'));return;}
     const grid=child('div', 'chart-bars' + (compact ? ' compact' : ''));
     for (const entry of data) {
       const col=child('div','bar-column');
@@ -230,7 +230,7 @@
     document.querySelectorAll('.range-tabs button').forEach(b=>{b.classList.toggle('active',b.dataset.mode===insightMode);b.setAttribute('aria-pressed',String(b.dataset.mode===insightMode));});
     renderBarChart(el.trendChart,report.bins,'blue-bar',insightMode==='month');
     el.subjectBreakdown.replaceChildren();
-    if (!report.subjects.length) el.subjectBreakdown.append(child('div','m02-empty','이 기간에는 공부한 과목이 없어.'));
+    if (!report.subjects.length) el.subjectBreakdown.append(child('div','m02-empty','이 기간에는 공부한 과목이 없습니다.'));
     report.subjects.forEach((s,i)=>{
       const pct=report.totalMs>0 ? s.durationMs/report.totalMs*100 : 0;
       const item=child('div','breakdown-row');
