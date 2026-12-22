@@ -60,7 +60,7 @@
           endAtMs: new Date(date.getFullYear(), m + 1, 1).getTime(), label: `${m+1}월` });
       }
       end = new Date(date.getFullYear()+1, 0, 1).getTime();
-    } else { throw new Error('지원하지 않는 조회 기간이야.'); }
+    } else { throw new Error('지원하지 않는 조회 기간입니다.'); }
     return { start, end, bins };
   }
 
