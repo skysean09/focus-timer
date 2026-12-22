@@ -52,13 +52,13 @@
     if (!x || !['study','break'].includes(x.type) ||
         typeof x.name!=='string' || !x.name.trim() || x.name.length>32 ||
         !Number.isInteger(x.minutes) || x.minutes<1 || x.minutes>300 ||
-        typeof x.alarm!=='boolean') throw new Error('단계 이름·유형·시간(1~300분)을 확인해줘.');
+        typeof x.alarm!=='boolean') throw new Error('단계 이름·유형·시간(1~300분)을 확인해 주세요.');
     return {type:x.type,name:x.name.trim(),minutes:x.minutes,alarm:x.alarm};
   }
   function validateRoutine(x) {
     if (!x || typeof x.id!=='string' || !x.id || typeof x.name!=='string' ||
       !x.name.trim() || x.name.length>36 || !Array.isArray(x.steps) ||
-      x.steps.length<1 || x.steps.length>24) throw new Error('루틴 이름과 단계(1~24개)를 확인해줘.');
+      x.steps.length<1 || x.steps.length>24) throw new Error('루틴 이름과 단계(1~24개)를 확인해 주세요.');
     return {id:x.id,name:x.name.trim(),steps:x.steps.map(validateStep)};
   }
   function load() {
@@ -104,7 +104,7 @@
       localStorage.setItem(KEY,JSON.stringify(data));
       return true;
     } catch (_) {
-      app.toast('루틴을 저장할 수 없어. 브라우저 저장 공간을 확인해줘.');
+      app.toast('루틴을 저장할 수 없습니다. 브라우저 저장 공간을 확인해 주세요.');
       return false;
     }
   }
@@ -162,10 +162,10 @@
       els.seconds.value=String(data.countdownSeconds%60);
     }
     els.countdownClock.textContent=seconds(remaining);
-    els.countdownStatus.textContent=!run?'시간을 설정하고 시작해줘.'
+    els.countdownStatus.textContent=!run?'시간을 설정하고 시작해 주세요.'
       :run.status==='running'?'카운트다운 진행 중'
-      :run.status==='paused'?'일시정지 중 · 계속할 수 있어.'
-      :'타이머가 끝났어! 다시 시작할 수 있어.';
+      :run.status==='paused'?'일시정지 중 · 계속할 수 있습니다.'
+      :'타이머가 종료되었습니다. 다시 시작할 수 있습니다.';
     els.countdownPlay.textContent=!run||run.status==='complete'?'타이머 시작'
       :run.status==='running'?'일시정지':'계속';
     els.countdownReset.disabled=!run||run.status==='complete';
@@ -204,7 +204,7 @@
       (r&&r.status==='paused'?' · 일시정지':r&&r.status==='running'?' · 진행 중'
         :r&&r.status==='complete'?' · 종료':' · 준비');
     els.clock.textContent=r&&r.status==='complete'?'00:00:00':seconds(stepMs(step)-(r?elapsedInStep():0));
-    els.progress.textContent=r&&r.status==='complete'?'완료했어! 다시 시작할 수 있어.'
+    els.progress.textContent=r&&r.status==='complete'?'완료했습니다. 다시 시작할 수 있습니다.'
       :chosen.name+' · 총 '+steps.reduce((a,x)=>a+x.minutes,0)+'분';
     els.play.textContent=!r||r.status==='complete'?'루틴 시작'
       :r.status==='running'?'일시정지':'계속';
@@ -267,11 +267,11 @@
   }
   function startOrResume() {
     if (!app.canWrite()) {
-      app.toast('다른 탭에서 사용 중이거나 저장소를 사용할 수 없어.');
+      app.toast('다른 탭에서 사용 중이거나 저장소를 사용할 수 없습니다.');
       return;
     }
     if (C.timerStatus(app.getState())!=='IDLE') {
-      app.toast('스톱워치 세션을 종료·저장한 다음 타이머를 시작해줘.');
+      app.toast('스톱워치 세션을 종료·저장한 다음 타이머를 시작해 주세요.');
       return;
     }
     const id=data.timerVariant==='countdown'?COUNTDOWN_ID:data.selectedId;
@@ -280,7 +280,7 @@
       let steps;
       if (data.timerVariant==='countdown') {
         const time=configuredSeconds();
-        if (time===null) {app.toast('타이머는 1초 이상, 최대 23:59:59까지 설정해줘.');return;}
+        if (time===null) {app.toast('타이머는 1초 이상, 최대 23:59:59까지 설정해 주세요.');return;}
         data.countdownSeconds=time;
         steps=[{type:'study',name:examName()||'일반 타이머',durationMs:time*1000,
           minutes:time/60,alarm:true}];
@@ -353,7 +353,7 @@
   function setMode(mode) {
     if(mode===data.mode) return;
     if(mode==='timer' && C.timerStatus(app.getState())!=='IDLE') {
-      app.toast('스톱워치를 종료·저장한 뒤 타이머 모드로 전환해줘.');
+      app.toast('스톱워치를 종료·저장한 뒤 타이머 모드로 전환해 주세요.');
       return;
     }
     if(mode==='stopwatch' && data.run?.status==='running') pause();
@@ -364,7 +364,7 @@
   function setTimerVariant(variant) {
     if(data.timerVariant===variant)return;
     if(hasLiveRun()) {
-      app.toast('현재 타이머를 종료하거나 초기화한 뒤 종류를 변경해줘.');
+      app.toast('현재 타이머를 종료하거나 초기화한 뒤 종류를 변경해 주세요.');
       return;
     }
     data.run=null;
@@ -373,7 +373,7 @@
   }
 
   function addEditorStep(value={type:'study',name:'공부',minutes:30,alarm:true}) {
-    if (els.editor.children.length>=24) {showError('한 루틴은 최대 24단계까지 만들 수 있어.');return;}
+    if (els.editor.children.length>=24) {showError('한 루틴은 최대 24단계까지 만들 수 있습니다.');return;}
     const row=document.createElement('div');
     row.className='routine-edit-row';
     const select=document.createElement('select');
@@ -397,7 +397,7 @@
     const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.title='단계 삭제';remove.setAttribute('aria-label','단계 삭제');
     up.addEventListener('click',()=>{if(row.previousElementSibling)row.parentNode.insertBefore(row,row.previousElementSibling);});
     down.addEventListener('click',()=>{if(row.nextElementSibling)row.parentNode.insertBefore(row.nextElementSibling,row);});
-    remove.addEventListener('click',()=>{if(els.editor.children.length>1)row.remove();else showError('최소 한 단계는 남겨야 해.');});
+    remove.addEventListener('click',()=>{if(els.editor.children.length>1)row.remove();else showError('최소 한 단계는 남겨야 합니다.');});
     row.append(select,name,minutes,label,up,down,remove);
     els.editor.append(row);
   }
@@ -410,7 +410,7 @@
   }
   function showError(message) {els.error.textContent=message;els.error.hidden=false;}
   function openEditor(id) {
-    if (hasLiveRun()) {app.toast('루틴을 종료한 뒤 편집해줘.');return;}
+    if (hasLiveRun()) {app.toast('루틴을 종료한 뒤 편집해 주세요.');return;}
     editingId=id;
     els.error.hidden=true;
     els.editor.replaceChildren();
@@ -431,15 +431,15 @@
       const fresh=validateRoutine({id,name,steps});
       if (editingId) data.routines=data.routines.map(r=>r.id===editingId?fresh:r);
       else {
-        if (data.routines.length>=30) throw new Error('루틴은 최대 30개까지 저장할 수 있어.');
+        if (data.routines.length>=30) throw new Error('루틴은 최대 30개까지 저장할 수 있습니다.');
         data.routines.push(fresh);
       }
       data.selectedId=id;
       data.run=null;
-      if (!save()) throw new Error('저장에 실패했어. 브라우저 저장 공간을 확인해줘.');
+      if (!save()) throw new Error('저장에 실패했습니다. 브라우저 저장 공간을 확인해 주세요.');
       dialog.close();
       drawPicker();drawRoutine();
-      app.toast('루틴을 저장했어.');
+      app.toast('루틴을 저장했습니다.');
     } catch (error) {showError(error.message);}
   }
 
@@ -456,7 +456,7 @@
     if (hasLiveRun()) return;
     const time=configuredSeconds();
     if (time===null) {
-      app.toast('타이머를 1초 이상, 최대 23:59:59로 설정해줘.');
+      app.toast('타이머를 1초 이상, 최대 23:59:59로 설정해 주세요.');
       drawCountdown();
       return;
     }
@@ -481,8 +481,8 @@
   els.edit.addEventListener('click',()=>openEditor(data.selectedId));
   els.delete.addEventListener('click',()=>{
     if (hasLiveRun()) return;
-    if (data.routines.length===1) {app.toast('루틴은 최소 하나 남겨야 해.');return;}
-    app.confirm({title:'이 루틴을 삭제할까?',description:selected().name+' 루틴만 지워. 공부 기록에는 영향이 없어.',
+    if (data.routines.length===1) {app.toast('루틴은 최소 하나 남겨야 합니다.');return;}
+    app.confirm({title:'이 루틴을 삭제하시겠습니까?',description:selected().name+' 루틴만 삭제합니다. 공부 기록에는 영향이 없습니다.',
       actionLabel:'루틴 삭제',onAccept:()=>{
         data.routines=data.routines.filter(r=>r.id!==data.selectedId);
         data.selectedId=data.routines[0].id;data.run=null;
@@ -494,7 +494,7 @@
   els.stop.addEventListener('click',()=>{
     if (!data.run) return;
     if (data.run.status==='complete') {data.run=null;save();drawRoutine();return;}
-    app.confirm({title:'루틴을 종료할까?',description:'현재 진행 중인 단계가 끝나고 루틴 진행 상태가 초기화돼. 저장한 루틴 자체는 남아 있어.',
+    app.confirm({title:'루틴을 종료하시겠습니까?',description:'현재 진행 중인 단계가 끝나고 루틴 진행 상태가 초기화됩니다. 저장한 루틴 자체는 남아 있습니다.',
       actionLabel:'루틴 종료',onAccept:()=>{data.run=null;save();drawRoutine();}});
   });
   els.addStep.addEventListener('click',()=>addEditorStep());
@@ -520,7 +520,7 @@
   } catch {}
   function persistExam(){
     try {localStorage.setItem(examKey,JSON.stringify(prefs));}
-    catch {app.toast('알림 설정은 이번 창에서만 적용돼.');}
+    catch {app.toast('알림 설정은 이번 창에서만 적용됩니다.');}
   }
   function examName(){
     return exams.get(prefs.subject)*60===data.countdownSeconds ? prefs.subject : '';
@@ -551,7 +551,7 @@
     <details id="examOpts"><summary id="examSummary"></summary>
       <label>남은 시간 (분)<input id="examMarks" placeholder="30, 10, 5"></label>
       <label>반복 간격 (분)<input type="number" min="0" max="1439" id="examEvery"></label>
-      남은 시간은 쉼표로 구분해. 비우면 꺼져. 반복은 시작부터 계산하고 0이면 꺼져.
+      알림을 받을 잔여 시간을 쉼표로 구분해 주세요. 비워 두면 잔여 시간 알림이 꺼집니다. 반복 간격은 시작 시점부터 계산하며, 0으로 설정하면 반복 알림이 꺼집니다.
       <label>종료음 끄기<input type="checkbox" id="examMute"></label>
       <button type="button" id="examTest">빨간 알림 미리보기</button>
     </details><div id="examHelp" role="status"></div>`);
@@ -570,7 +570,7 @@
     const values=$('examMarks').value.trim().split(/[,\s]+/).filter(Boolean).map(Number);
     const every=Number($('examEvery').value);
     if(![...values,every].every(n=>Number.isInteger(n)&&n>=0&&n<1440)||values.includes(0)){
-      help.textContent='1~1439 사이의 정수로 입력해줘. 반복 간격은 0도 가능해.';
+      help.textContent='1~1439 사이의 정수로 입력해 주세요. 반복 간격은 0도 가능합니다.';
       $('examMarks').value=prefs.marks.join(', ');$('examEvery').value=prefs.every;
     }else{
       help.textContent='';
@@ -634,7 +634,7 @@
       mini=await window.documentPictureInPicture.requestWindow({width:316,height:166});
     }catch{
       mini=window.open('','_blank','popup,width=316,height=175');
-      help.textContent=mini?'일반 창으로 열렸어. 항상 위에 고정하려면 PC Chrome 또는 Edge에서 열어줘.':'팝업을 허용하거나 PC Chrome 또는 Edge에서 열어줘.';
+      help.textContent=mini?'일반 창으로 열렸습니다. 항상 위에 고정하려면 PC Chrome 또는 Edge에서 열어 주세요.':'팝업을 허용하거나 PC Chrome 또는 Edge에서 열어 주세요.';
     }
     if(!mini)return;
     prefs.silent=true;$('examMute').checked=true;summary();persistExam();
